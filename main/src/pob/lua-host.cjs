@@ -77,6 +77,28 @@ class LuaHost {
     }
   }
 
+  /** lua51.dll on Windows; a PE file cannot load on Linux/macOS, so use the system LuaJIT there. */
+  _luaLibraryPath() {
+    if (process.platform === 'win32') return this.config.luaDll;
+    const names =
+      process.platform === 'darwin'
+        ? ['libluajit-5.1.2.dylib', 'libluajit-5.1.dylib']
+        : ['libluajit-5.1.so.2', 'libluajit-5.1.so', 'libluajit.so'];
+    const dirs = ['', '/usr/lib', '/usr/lib64', '/usr/lib/x86_64-linux-gnu', '/usr/local/lib', '/opt/homebrew/lib'];
+    for (const name of names) {
+      for (const dir of dirs) {
+        const full = dir ? path.join(dir, name) : name;
+        try {
+          koffi.load(full).unload?.();
+          return full;
+        } catch {
+          /* try the next candidate */
+        }
+      }
+    }
+    throw new Error('LuaJIT 5.1 not found; install the luajit package (libluajit-5.1)');
+  }
+
   _loadLua() {
     if (process.platform === 'win32') {
       try {
@@ -102,9 +124,9 @@ class LuaHost {
 
     let lua;
     try {
-      lua = koffi.load(this.config.luaDll);
+      lua = koffi.load(this._luaLibraryPath());
     } catch (err) {
-      throw new PobError('POB_BOOT_FAILED', `Failed to load lua51.dll: ${err?.message || err}`, {
+      throw new PobError('POB_BOOT_FAILED', `Failed to load the Lua engine: ${err?.message || err}`, {
         luaDll: this.config.luaDll,
       });
     }
@@ -299,6 +321,26 @@ class LuaHost {
       `package.path = table.concat({ "${luaQuote(src)}/?.lua", "${luaQuote(src)}/?/init.lua", "${luaQuote(luaModules)}/?.lua", "${luaQuote(luaModules)}/?/init.lua", package.path }, ";")`,
       `package.cpath = table.concat({ "${luaQuote(runtime)}/?.dll", package.cpath }, ";")`,
       `arg = { [0] = "${luaQuote(workerInit)}" }`,
+      // PoB files start with a "#@ SimpleGraphic" line; newer system LuaJIT builds no longer skip it.
+      `local rawloadfile = loadfile
+loadfile = function(name, ...)
+  local f, err = rawloadfile(name, ...)
+  if f or type(name) ~= "string" or not tostring(err):find("unexpected symbol near '#'", 1, true) then return f, err end
+  local h = io.open(name, "rb")
+  if not h then return f, err end
+  local text = h:read("*a")
+  h:close()
+  return loadstring((text:gsub("^#[^\\n]*", "")), "@" .. name)
+end
+dofile = function(name)
+  local f, err = loadfile(name)
+  if not f then error(err, 2) end
+  return f()
+end`,
+      // Windows-only native modules: lua-utf8 gets a pure-Lua stand-in elsewhere.
+      ...(process.platform === 'win32'
+        ? []
+        : [`package.preload["lua-utf8"] = assert(loadfile("${luaQuote(toPosix(path.join(luaDir, 'utf8_shim.lua')))}"))`]),
       `io.stdout:setvbuf("no")`,
       `io.stdout = io.stderr`,
     ].join('\n');
