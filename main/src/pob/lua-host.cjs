@@ -99,7 +99,24 @@ class LuaHost {
     throw new Error('LuaJIT 5.1 not found; install the luajit package (libluajit-5.1)');
   }
 
+  /**
+   * PoB matches the English "No such file or directory" to tell a missing Settings.xml from a real error.
+   * Electron sets the user's locale (e.g. pt_BR), which localizes strerror; force the messages back to English.
+   */
+  _forceEnglishErrors() {
+    if (process.platform === 'win32') return;
+    try {
+      const libc = koffi.load(process.platform === 'darwin' ? 'libc.dylib' : 'libc.so.6');
+      const setlocale = libc.func('const char* setlocale(int category, const char* locale)');
+      const LC_MESSAGES = process.platform === 'darwin' ? 6 : 5;
+      setlocale(LC_MESSAGES, 'C');
+    } catch {
+      /* best effort */
+    }
+  }
+
   _loadLua() {
+    this._forceEnglishErrors();
     if (process.platform === 'win32') {
       try {
         const kernel32 = koffi.load('kernel32.dll');
