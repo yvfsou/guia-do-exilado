@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { bridge } from '../../background/bridge';
-import { type StatIndex, findStat, statCandidates, tradeKey } from './stat-match';
+import { type StatContext, type StatHit, type StatIndex, addStatEntry, lookupStat, matchLine, tradeKey } from './stat-match';
 
 // Downloaded by the main process and kept on disk for 12 h.
 interface RawStat {
@@ -65,6 +65,7 @@ export function normalizeStat(text: string): { key: string; values: number[] } {
 export class PriceDataService {
   readonly loaded = signal(false);
   private statByKey: StatIndex = new Map();
+  private textById = new Map<string, string>();
   private staticByText = new Map<string, StaticEntry>();
   private localById = new Map<string, string>();
   private staticById = new Map<string, StaticEntry>();
@@ -88,9 +89,10 @@ export class PriceDataService {
     for (const g of r.data.stats as RawStatGroup[]) {
       for (const e of g.entries) {
         const key = tradeKey(e.text);
+        this.textById.set(e.id, e.text);
         let m = this.statByKey.get(key);
         if (!m) this.statByKey.set(key, (m = new Map()));
-        if (!m.has(g.id)) m.set(g.id, { id: e.id, text: e.text });
+        addStatEntry(m, g.id, { id: e.id, text: e.text }, this.localById);
         // "#% increased Attack Speed (Local)": the version found on weapons (and armour for defences); the global one is on other items.
         const local = / \(local\)$/i.exec(e.text);
         if (local) locals.push({ type: g.id, base: tradeKey(e.text.slice(0, local.index)), id: e.id });
@@ -125,17 +127,15 @@ export class PriceDataService {
     return null;
   }
 
-  statId(key: string, types: string[]): { id: string; text: string; type: string } | null {
-    return findStat(this.statByKey, key, types);
+  private readonly siteText = (id: string): string | undefined => this.textById.get(id);
+
+  statId(key: string, types: string[], ctx?: StatContext): StatHit | null {
+    return lookupStat(this.statByKey, this.siteText, key, types, ctx);
   }
 
-  // The item line as the site knows it: plain form first, then fixed numbers and the game's other wordings (see stat-match.ts).
-  matchStat(text: string, types: string[]): { hit: { id: string; text: string; type: string }; key: string; values: number[] } | null {
-    for (const c of statCandidates(text)) {
-      const hit = this.statId(c.key, types);
-      if (hit) return { hit, key: c.key, values: c.values };
-    }
-    return null;
+  // The item line as the site knows it (see stat-match.ts).
+  matchStat(text: string, types: string[], ctx?: StatContext): { hit: StatHit; key: string; values: number[] } | null {
+    return matchLine(this.statByKey, this.siteText, text, types, ctx);
   }
 
   // The item text never says "Local".

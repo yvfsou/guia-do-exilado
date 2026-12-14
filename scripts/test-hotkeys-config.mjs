@@ -109,6 +109,12 @@ for (const [label, e] of [
   ok(v === DEFAULT_HOTKEYS.runeshape || validAccelerator(v), `campo: ${label} não salva tecla inválida (salvou "${v}")`);
 }
 for (const k of ['Escape', 'Backspace', 'Delete']) same(press('passiveTree', ev(k)).value, '', `campo: ${k} apaga o atalho`);
+same(press('guideHold', ev('Escape')).value, 'Escape', 'campo: ESC vira a tecla de segurar do Guia');
+for (const k of ['Backspace', 'Delete']) same(press('guideHold', ev(k)).value, '', `campo: ${k} apaga a tecla de segurar`);
+same(press('guideHold', ev('F9')).value, 'F9', 'campo: tecla de segurar trocada por F9');
+same(press('guideHold', ev(';', { ctrl: true })).value, DEFAULT_HOTKEYS.guideHold, 'campo: segurar recusa tecla que o main não sabe ler');
+same(press('priceCheck', ev('m', { alt: true })).value, 'Alt+M', 'campo: Alt+M no preço');
+same(press('openGuide', ev(' ', { alt: true })).value, 'Alt+Space', 'campo: abrir o Guia com Alt+Espaço');
 {
   const r = press('passiveTree', ev('Tab'));
   same([r.value, r.e.prevented], [DEFAULT_HOTKEYS.passiveTree, false], 'campo: Tab só muda de campo');
@@ -215,7 +221,7 @@ const fg = { available: true, poeFocused: true, className: 'POEWindowClass' };
 let copies = 0;
 const hotkeys = requireMain('shortcuts/hotkeys.cjs', {
   electron: { globalShortcut },
-  real: ['app/shared.cjs', 'shortcuts/one-press.cjs'],
+  real: ['app/shared.cjs', 'shortcuts/one-press.cjs', 'shortcuts/guide-keys.cjs'],
   stubs: {
     'app/win32.cjs': { foregroundInfo: () => fg, sendAdvancedCopy: () => copies++, isKeyDown: () => false, keyRepeatDelayMs: () => 250, vkOf: (k) => (k ? 0x41 : 0) },
     'shortcuts/chat.cjs': { sendChatCommand: async () => undefined },
@@ -240,7 +246,7 @@ const base = { hotkeys: { ...DEFAULT_HOTKEYS }, price: { enabled: true }, pob: {
 }
 {
   const r = run(base);
-  const want = ['F5', 'Escape', 'Shift+Space', 'F3', 'F6', 'Alt+L', 'Alt+T', 'F7', 'Alt+R', 'Alt+B', 'F8', 'Ctrl+Alt+D', 'Ctrl+D', 'Capslock'];
+  const want = ['F5', 'Escape', 'Shift+Space', 'Alt+H', 'F3', 'F6', 'Alt+L', 'Alt+T', 'F7', 'Alt+R', 'Alt+B', 'F8', 'Ctrl+Alt+D', 'Ctrl+D', 'Capslock'];
   same([...r.keys].sort(), [...want].sort(), 'main: atalhos padrão registrados');
   same(r.conflicts, [], 'main: padrão sem conflito');
   ok(!r.keys.some((k) => ['Q', 'E', '=', '-', 'Up', 'Down', 'Left', 'Right'].includes(k)), 'main: teclas de overlay nunca viram atalho global');
@@ -259,8 +265,22 @@ for (const [label, cfg] of [
 {
   const empty = Object.fromEntries(Object.keys(DEFAULT_HOTKEYS).map((k) => [k, '']));
   const r = run({ ...base, hotkeys: empty });
-  same([...r.keys].sort(), ['Escape', 'Shift+Space'], 'main: todos apagados = só ESC e Shift+Espaço');
+  same(r.keys, [], 'main: todos apagados (teclas do Guia inclusive) = nada');
+  const guideOnly = run({ ...base, hotkeys: { ...empty, guideHold: 'Escape', openGuide: 'Shift+Space' } });
+  same([...guideOnly.keys].sort(), ['Escape', 'Shift+Space'], 'main: só as teclas do Guia = ESC e Shift+Espaço');
   same(run({ ...base, hotkeys: empty, window: { escMenu: false } }).keys, [], 'main: sem menu do ESC e sem atalhos = nada');
+}
+{
+  // Guide keys changed by the player: ESC and Shift+Space are left to the game.
+  const r = run({ ...base, hotkeys: { ...DEFAULT_HOTKEYS, guideHold: 'F9', openGuide: 'Alt+G' } });
+  ok(r.keys.includes('F9') && r.keys.includes('Alt+G'), 'main: teclas novas do Guia registradas');
+  ok(!r.keys.includes('Escape') && !r.keys.includes('Shift+Space'), 'main: ESC e Shift+Espaço livres para o jogo');
+  same(run({ ...base, hotkeys: { ...DEFAULT_HOTKEYS, guideHold: 'F9' }, window: { escMenu: false } }).keys.includes('F9'), false, 'main: opção do Guia desligada não registra a tecla de segurar');
+  same(run({ ...base, hotkeys: { ...DEFAULT_HOTKEYS, guideHold: 'Shift+Space', openGuide: 'Shift+Space' } }).keys.filter((k) => k === 'Shift+Space').length, 1, 'main: segurar e apertar na mesma tecla registra uma vez');
+  // Combinations with Alt on other actions (players asked for Alt+M on the price check).
+  const alt = run({ ...base, hotkeys: { ...DEFAULT_HOTKEYS, priceCheck: 'Alt+M', liveSearch: 'Alt+N', toggleHud: 'Ctrl+Shift+H' } });
+  ok(['Alt+M', 'Alt+N', 'Ctrl+Shift+H'].every((k) => alt.keys.includes(k)), 'main: combinações com Alt/Ctrl+Shift registradas');
+  same(alt.conflicts, [], 'main: combinações sem conflito');
 }
 {
   const r = run({ ...base, hotkeys: { ...DEFAULT_HOTKEYS, macroMenu: 'F5' } });

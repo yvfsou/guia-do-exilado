@@ -39,6 +39,9 @@ export interface StatFilter {
   // The item text is the same for local and global mods, so the search accepts either ("count" group, minimum 1).
   localId?: string;
   altLocal?: string;
+  // Same text on other ids the site keeps apart ("more Spell Damage" of foci, staves and wands): searched together.
+  twins?: string[];
+  altTwins?: string[];
   // Weapon or armour: the simplified search keeps the local version.
   preferLocal?: boolean;
   ranged?: boolean;
@@ -55,7 +58,9 @@ export interface NumFilter {
   max: number | null;
 }
 
-type RarityOption = 'normal' | 'magic' | 'rare' | 'nonunique' | 'unique';
+// 'any': no rarity filter at all (the player's choice).
+export type RarityOption = 'any' | 'normal' | 'magic' | 'rare' | 'nonunique' | 'unique';
+export const RARITY_OPTIONS: RarityOption[] = ['nonunique', 'normal', 'magic', 'rare', 'unique', 'any'];
 
 // Site "indexed" filter.
 export type ListedOption = '' | '1day' | '3days' | '1week' | '2weeks' | '1month' | '2months';
@@ -80,6 +85,8 @@ export interface ItemFilterState {
   tier: NumFilter;
   sockets: NumFilter;
   gemSockets: NumFilter;
+  // Unidentified rare/magic (1.0): the tier shown on the item.
+  unidTier: NumFilter;
   // Only the maximum counts.
   reqLevel: NumFilter;
   corrupted: 'any' | 'yes' | 'no';

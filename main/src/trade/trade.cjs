@@ -29,7 +29,7 @@ const DATA_TTL_MS = 12 * 60 * 60 * 1000;
 const FAIL_TTL_MS = 3 * 60 * 1000;
 const UPGRADE_MAX_ATTEMPTS = 8;
 // Same names as the trade "static" group ids.
-const NINJA_TYPES = new Set(['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach']);
+const NINJA_TYPES = new Set(['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium']);
 
 const { tr } = require('../app/lang.cjs');
 

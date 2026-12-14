@@ -8,7 +8,7 @@ import { PriceService } from '../trade/price.service';
 import type { ItemFilterState, NumFilter } from './interfaces';
 import { NumFieldComponent } from './num-field.component';
 
-type NumKey = 'ilvl' | 'quality' | 'gemLevel' | 'tier' | 'sockets' | 'gemSockets' | 'reqLevel';
+type NumKey = 'ilvl' | 'quality' | 'gemLevel' | 'tier' | 'sockets' | 'gemSockets' | 'unidTier' | 'reqLevel';
 
 interface NumChip {
   key: NumKey;
@@ -40,6 +40,7 @@ export class ItemFiltersComponent {
     if (p.isWaystone && f.tier.min) out.push({ key: 'tier', label: 'price.tier', max: true });
     if (p.gem) out.push({ key: 'gemLevel', label: 'price.gemLevel', max: true });
     if (p.gem && f.gemSockets.min) out.push({ key: 'gemSockets', label: 'price.gemSockets', max: false });
+    if (f.unidTier?.min) out.push({ key: 'unidTier', label: 'price.unidTier', max: false });
     if (f.quality.min) out.push({ key: 'quality', label: 'price.quality', max: false });
     if (!p.gem && f.sockets.min) out.push({ key: 'sockets', label: 'price.sockets', max: false });
     if (f.reqLevel.max && !p.gem && !p.unique && !p.isWaystone) out.push({ key: 'reqLevel', label: 'price.reqLevel', max: false, maxOnly: true });

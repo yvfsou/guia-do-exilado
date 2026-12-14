@@ -1,8 +1,9 @@
 'use strict';
-const { foregroundInfo, isKeyDown, sendKeyTap } = require('../app/win32.cjs');
+const { foregroundInfo, isKeyDown, sendKeyTap, vkOf } = require('../app/win32.cjs');
 const { BrowserWindow, globalShortcut } = require('electron');
 const shared = require('../app/shared.cjs');
 const { dlog } = require('../app/debug-log.cjs');
+const { guideHoldKey, hasModifier } = require('./guide-keys.cjs');
 const itemWindow = require('../windowing/item-window.cjs');
 const macroMenu = require('../windowing/macro-menu.cjs');
 const mainWindow = require('../windowing/main-window.cjs');
@@ -29,7 +30,7 @@ const noticeWindow = require('../windowing/notice-window.cjs');
 // --- slot: live ---
 const liveWindow = require('../windowing/live-window.cjs');
 
-// Held 250 ms: opens the Guide (the game gets no ESC). Quick tap: closes ours first, else forwards ONE ESC.
+// Hold key (ESC by default) held 250 ms: opens the Guide (the game gets no key). Quick tap: closes ours first, else forwards ONE tap.
 let escWatch = null;
 
 // Our small overlays would sit on top of the Guide.
@@ -73,10 +74,12 @@ function onEscHotkey() {
   if (escWatch) return; // auto-repeat while the key is held down
   const started = Date.now();
   const holdMs = shared.config?.window?.escHoldMs || 250;
+  const vk = holdVk();
   let opened = false;
   shared.escHeld = true;
   escWatch = setInterval(() => {
-    const down = isKeyDown(0x1b);
+    // A key whose state cannot be read counts as held only until the hold time, so it opens on press.
+    const down = vk ? isKeyDown(vk) : Date.now() - started < holdMs + 40;
     if (down && !opened && Date.now() - started >= holdMs) {
       opened = true;
       openGuideOverGame();
@@ -108,18 +111,27 @@ function closeKeyOverlays() {
   return closed.length > 0;
 }
 
+function holdVk() {
+  const parts = guideHoldKey().split('+');
+  return vkOf(parts[parts.length - 1]);
+}
+
 function passEscToGame() {
   if (!foregroundInfo().poeFocused) return dlog('esc: não repassado', { motivo: 'jogo sem foco' });
+  const key = guideHoldKey();
+  const vk = holdVk();
+  // A combination is not a game key: the tap only closes our overlays.
+  if (!key || !vk || hasModifier(key)) return dlog('esc: não repassado', { motivo: 'atalho com modificador', key });
   try {
-    globalShortcut.unregister('Escape');
+    globalShortcut.unregister(key);
   } catch {
     /* ignore */
   }
-  sendKeyTap(0x1b);
+  sendKeyTap(vk);
   setTimeout(() => {
-    if (shared.hotkeysActive && shared.config?.window?.escMenu !== false) {
+    if (shared.hotkeysActive && shared.config?.window?.escMenu !== false && guideHoldKey() === key) {
       try {
-        globalShortcut.register('Escape', onEscHotkey);
+        globalShortcut.register(key, onEscHotkey);
       } catch {
         /* ignore */
       }

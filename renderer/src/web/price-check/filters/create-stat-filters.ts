@@ -3,6 +3,7 @@ import { bounds, lineText, typesFor, value, withRange } from './util';
 import { CLASS_TO_CATEGORY, canonicalClass } from './item-classes';
 import type { ItemMod, ParsedItem } from '../../../parser/item-parser';
 import type { PriceDataService } from '../trade/price-data.service';
+import type { StatContext } from '../trade/stat-match';
 
 // Like EE2 (sumStatsByModType): explicit, fractured, crafted, desecrated and sanctum mods of the same stat are summed.
 const EXPLICIT_GROUP = new Set(['explicit', 'fractured', 'crafted', 'desecrated', 'sanctum']);
@@ -27,6 +28,7 @@ export function createStatFilters(item: ParsedItem, data: PriceDataService, rang
   // Weapons and armour pieces carry the "(Local)" version of attack speed, accuracy and defences (quivers do not).
   const category = CLASS_TO_CATEGORY[canonicalClass(item.itemClass)] ?? '';
   const preferLocal = (category.startsWith('weapon.') || category.startsWith('armour.')) && category !== 'armour.quiver';
+  const ctx = { itemClass: item.itemClass, rarity: item.rarity, name: item.name };
   for (const mod of item.unidentified ? [] : item.mods) {
     for (const parts of mod.lines) {
       const text = lineText(parts);
@@ -49,7 +51,7 @@ export function createStatFilters(item: ParsedItem, data: PriceDataService, rang
         stats.push({ key: 'opt:' + text, kind: 'stat', tradeId: opt.id, tag: opt.type as StatFilter['tag'], text, value: null, option: opt.option, enabled: opt.type === 'enchant', min: null, max: null });
         continue;
       }
-      const match = data.matchStat(text, types);
+      const match = data.matchStat(text, types, ctx);
       if (!match) {
         unmatched.push(text);
         continue;
@@ -58,17 +60,20 @@ export function createStatFilters(item: ParsedItem, data: PriceDataService, rang
       // Repeated line without a number (e.g. two "Legacy of Silver" on Mageblood): a single filter.
       if (values.length === 0 && stats.some((x) => x.tradeId === hit.id)) continue;
       const v = value(values);
-      const b = bounds(parts);
+      const raw = bounds(parts);
+      // "reduced"/"less" lines are searched as negative "increased"/"more": the tier range turns around too.
+      const b = raw && hit.negate ? { lo: -raw.hi, hi: -raw.lo } : raw;
       const same = values.length ? stats.find((x) => x.kind === 'stat' && x.key === key && statGroup(x.tag) === statGroup(hit.type) && summed.get(x)?.values.length === values.length) : undefined;
       if (same) {
-        mergeStat(same, summed.get(same)!, hit.id, values, b ?? { lo: v!, hi: v! }, mod, data, item.itemClass === 'Tablets' ? 0 : range);
+        mergeStat(same, summed.get(same)!, hit.id, values, b ?? { lo: v!, hi: v! }, mod, data, item.itemClass === 'Tablets' ? 0 : range, ctx);
         continue;
       }
       const r = v === null ? { min: null as number | null, max: null as number | null } : withRange(v, item.itemClass === 'Tablets' ? 0 : range, b);
       // Special origin or corruption enhancement: tag plus, if there is one, the normal id of the same mod.
       const origin: StatFilter['origin'] =
         hit.type === 'fractured' ? 'fractured' : hit.type === 'crafted' ? 'crafted' : hit.type === 'desecrated' ? 'desecrated' : hit.type === 'enchant' && mod.origin === 'corrupted' ? 'corrupted' : undefined;
-      const alt = origin === 'fractured' || origin === 'crafted' || origin === 'desecrated' ? (data.statId(key, ['explicit'])?.id ?? undefined) : undefined;
+      const altHit = origin === 'fractured' || origin === 'crafted' || origin === 'desecrated' ? data.statId(key, ['explicit'], ctx) : null;
+      const alt = altHit?.id;
       // On a waystone the mods (monster extra damage etc.) do not set the price: they stay hidden and unchecked.
       const filter: StatFilter = {
         key,
@@ -86,6 +91,8 @@ export function createStatFilters(item: ParsedItem, data: PriceDataService, rang
         origin,
         alt: alt && alt !== hit.id ? alt : undefined,
         localId: data.localOf(hit.id),
+        twins: hit.twins,
+        altTwins: alt && alt !== hit.id ? altHit?.twins : undefined,
         altLocal: alt && alt !== hit.id ? data.localOf(alt) : undefined,
         preferLocal: preferLocal || undefined,
         // Default: any (the special modifier OR the normal one); "this type only" is the player's choice.
@@ -102,7 +109,7 @@ export function createStatFilters(item: ParsedItem, data: PriceDataService, rang
   return { stats, unmatched };
 }
 
-function mergeStat(s: StatFilter, sum: Summed, id: string, values: number[], b: { lo: number; hi: number }, mod: ItemMod, data: PriceDataService, range: number): void {
+function mergeStat(s: StatFilter, sum: Summed, id: string, values: number[], b: { lo: number; hi: number }, mod: ItemMod, data: PriceDataService, range: number, ctx: StatContext): void {
   sum.values = sum.values.map((x, i) => round2(x + values[i]));
   sum.lo = round2(sum.lo + b.lo);
   sum.hi = round2(sum.hi + b.hi);
@@ -123,7 +130,7 @@ function mergeStat(s: StatFilter, sum: Summed, id: string, values: number[], b: 
   s.roll = sum.rolls.length ? sum.rolls.reduce((a, r) => a + r, 0) / sum.rolls.length : undefined;
   if (s.tradeId === id) return;
   // Mixed origins: EE2 searches the total as the normal explicit mod.
-  const explicit = data.statId(s.key, ['explicit'])?.id;
-  if (!explicit) return;
-  Object.assign(s, { tradeId: explicit, tag: 'explicit', origin: undefined, alt: undefined, altLocal: undefined, anyOrigin: false, localId: data.localOf(explicit) });
+  const hit = data.statId(s.key, ['explicit'], ctx);
+  if (!hit) return;
+  Object.assign(s, { tradeId: hit.id, tag: 'explicit', origin: undefined, alt: undefined, altLocal: undefined, altTwins: undefined, twins: hit.twins, anyOrigin: false, localId: data.localOf(hit.id) });
 }

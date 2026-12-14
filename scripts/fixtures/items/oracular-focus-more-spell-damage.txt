@@ -1,0 +1,22 @@
+Item Class: Foci
+Rarity: Rare
+Loath Spell
+Oracular Focus
+--------
+Energy Shield: 63 (augmented)
+--------
+Requires: Level 61, 86 Int
+--------
+Item Level: 73
+--------
+{ Prefix Modifier "Scholar's" (Tier: 3) }
+16(16-17)% more Spell Damage
+{ Prefix Modifier "Serene" (Tier: 5) — Mana, Energy Shield }
+16(14-20)% increased Energy Shield
++10(9-16) to maximum Mana
+{ Suffix Modifier "of Sortilege" (Tier: 3) — Caster, Speed }
+21(19-21)% increased Cast Speed
+{ Suffix Modifier "of the Maelstrom" (Tier: 3) — Elemental, Lightning, Resistance }
++35(31-35)% to Lightning Resistance
+{ Suffix Modifier "of Fury" (Tier: 2) — Caster, Critical }
+25(25-29)% increased Critical Spell Damage Bonus

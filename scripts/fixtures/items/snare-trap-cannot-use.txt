@@ -1,0 +1,37 @@
+Item Class: Traps
+Rarity: Rare
+You cannot use this item. Its stats will be ignored
+--------
+Dread Tool
+Snare Trap
+--------
+Physical Damage: 78-136 (augmented)
+Cold Damage: 6-9 (cold)
+Critical Hit Chance: 12.00% (augmented)
+Attacks per Second: 1.70
+--------
+Requires: Level 45, 33 (augmented) Dex, 33 (augmented) Int
+--------
+Sockets: S S 
+--------
+Item Level: 53
+--------
+34% increased Physical Damage (rune)
+--------
+{ Implicit Modifier }
+Snares targets Hit
+--------
+Grants Skill: Shrapnel Trap
+--------
+{ Prefix Modifier "Honed" (Tier: 6) — Damage, Physical, Attack }
+Adds 14(10-16) to 26(18-28) Physical Damage
+{ Prefix Modifier "Serrated" (Tier: 7) — Damage, Physical, Attack }
+52(50-64)% increased Physical Damage
+{ Prefix Modifier "Chilled" (Tier: 9) — Damage, Elemental, Cold, Attack }
+Adds 6(5-8) to 9(8-13) Cold Damage
+{ Suffix Modifier "of the Lynx" (Tier: 7) — Attribute }
++12(9-12) to Dexterity
+{ Suffix Modifier "of the Talented" (Tier: 3) }
+25% reduced Attribute Requirements
+{ Suffix Modifier "of Havoc" (Tier: 5) — Attack, Critical }
+20(17-26)% increased Critical Hit Chance

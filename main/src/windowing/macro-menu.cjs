@@ -2,6 +2,7 @@
 const { BrowserWindow, screen, globalShortcut, ipcMain } = require('electron');
 const { foregroundInfo } = require('../app/win32.cjs');
 const shared = require('../app/shared.cjs');
+const { escHandledByGuide } = require('../shortcuts/guide-keys.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const { PRELOAD } = require('../app/constants.cjs');
 const { macroWidth, applyZoom, overlayZoom } = require('./zoom.cjs');
@@ -94,7 +95,7 @@ async function openMacroMenu() {
       /* key already taken */
     }
   });
-  if (shared.config?.window?.escMenu === false) {
+  if (!escHandledByGuide()) {
     try {
       escBound = globalShortcut.register('Escape', closeMacroMenu) || escBound;
     } catch {

@@ -29,6 +29,11 @@
   font-size: 13px;
 }
 
+.c-price .norm {
+  flex: none;
+  color: var(--muted);
+}
+
 .c-price .x2 {
   color: var(--muted);
 }

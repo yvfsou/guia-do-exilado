@@ -37,7 +37,7 @@ export class PriceCheckState {
   readonly pinned = signal(false);
   readonly showHidden = signal(false);
   readonly collapsed = signal(false);
-  readonly dd = signal<'' | 'listing' | 'listed' | 'currency'>('');
+  readonly dd = signal<'' | 'listing' | 'listed' | 'currency' | 'rarity'>('');
   readonly totalCount = computed(() => this.plan()?.stats.length ?? 0);
   readonly anoints = signal<AnointData | null>(null);
 
@@ -155,6 +155,7 @@ export class PriceCheckState {
     }
     const parsed = parseItem(this.itemLang.translate(text));
     this.item.set(parsed);
+    this.rarityPicked.set(false);
     if (!parsed) {
       this.problem.set(this.i18n.t('price.notItem'));
       return;
@@ -192,13 +193,19 @@ export class PriceCheckState {
     return { ...plan, stats: plan.stats.map((s) => (s.kind === 'stat' && !s.hidden && s.tradeId ? { ...s, enabled: true } : s)) };
   }
 
-  // The chosen rune is dropped.
+  // The chosen rune is dropped; the rarity, currency and date the player picked stay.
   rebuild(preset: 'pseudo' | 'base'): void {
     const it = this.item();
     if (!it) return;
     this.augPicked.set('');
-    this.plan.set(this.withDefaults(buildPlan(this.withCatalyst(it), this.data, this.rangePct(), preset)));
+    const prev = this.plan()?.filters;
+    const next = this.withDefaults(buildPlan(this.withCatalyst(it), this.data, this.rangePct(), preset));
+    const picked = prev && this.rarityPicked() ? { rarity: prev.rarity } : {};
+    this.plan.set(prev ? { ...next, filters: { ...next.filters, ...picked, currency: prev.currency, listed: prev.listed } } : next);
   }
+
+  // Set by the rarity selector, cleared for each new item.
+  readonly rarityPicked = signal(false);
 
   async search(): Promise<void> {
     const plan = this.plan();

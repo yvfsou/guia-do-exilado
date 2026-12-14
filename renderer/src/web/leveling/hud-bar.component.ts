@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TPipe } from '../i18n/i18n';
 import { IconComponent } from '../ui/icon.component';
 import { GuideTextComponent, RewardLineComponent } from '../ui/guide-text.component';
@@ -18,6 +18,16 @@ export type HudCommand = 'prev' | 'next' | 'openRoute' | 'close';
 export class HudBarComponent {
   readonly snap = input.required<HudSnapshot>();
   readonly cmd = output<HudCommand>();
+
+  // Consecutive rewards from the same NPC share one line (saves a row in the short bar).
+  protected readonly rewardLines = computed(() =>
+    this.snap()
+      .rewards.slice(0, 2)
+      .reduce<HudSnapshot['rewards']>((acc, r) => {
+        const last = acc[acc.length - 1];
+        return last && r.from && last.from === r.from ? [...acc.slice(0, -1), { ...last, items: [...last.items, ...r.items] }] : [...acc, r];
+      }, []),
+  );
 
   protected readonly titleParts = hudTitleParts;
   protected readonly kindIcon = hudKindIcon;

@@ -40,7 +40,7 @@ export const HELP_PT: HelpSection[] = [
       { t: 'h', text: 'Abrir o app durante a partida' },
       {
         t: 'p',
-        text: 'Com o jogo em primeiro plano, **segure** [[k:ESC]] ou aperte [[k:Shift+Espaço]]. O Guia aparece por cima do jogo, sem pausar. Um toque rápido no ESC continua funcionando normalmente no jogo. Ao clicar de volta no jogo, o Guia some.',
+        text: 'Com o jogo em primeiro plano, **segure** [[hk:guideHold]] ou aperte [[hk:openGuide]]. O Guia aparece por cima do jogo, sem pausar. Um toque rápido na tecla de segurar continua funcionando normalmente no jogo. As duas teclas podem ser trocadas em **Configurações → Atalhos**. Ao clicar de volta no jogo, o Guia some.',
       },
       { t: 'h', text: 'Fechar e atualizar' },
       {
@@ -64,8 +64,9 @@ export const HELP_PT: HelpSection[] = [
       {
         t: 'keys',
         rows: [
-          { key: 'Segurar ESC · Shift+Espaço', text: 'Abre o Guia por cima do jogo.' },
-          { hk: 'toggleHud', text: 'Mostra ou esconde o HUD.' },
+          { hk: 'guideHold', text: 'Segurar abre o Guia por cima do jogo.' },
+          { hk: 'openGuide', text: 'Abre o Guia por cima do jogo.' },
+          { hk: 'toggleHud', text: 'Mostra ou esconde o Act Tracker (HUD da campanha).' },
         ],
       },
       { t: 'h', text: 'Itens e preço' },

@@ -44,6 +44,7 @@ export const GAME_TERMS: Record<string, GameTerm> = {
   'kind.Expedition': { en: 'Expedition', pt: 'Expedição', g: 'f' },
   'kind.Delirium': { en: 'Delirium', pt: 'Delírio' },
   'kind.Breach': { en: 'Breach', pt: 'Fenda', g: 'f' },
+  'kind.Verisium': { en: 'Verisium', pt: 'Verisium' },
   waystone: { en: 'Waystone', pt: 'Pedra-guia', enPl: 'Waystones', ptPl: 'Pedras-guia', g: 'f' },
   currency: { en: 'Currency', pt: 'Moeda', enPl: 'Currencies', ptPl: 'Moedas', g: 'f', ge: 'f' },
   gem: { en: 'Gem', pt: 'Gema', g: 'f' },

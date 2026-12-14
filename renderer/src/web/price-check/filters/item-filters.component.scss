@@ -94,9 +94,13 @@
   cursor: default;
 }
 
-// Long names drop the "Category" word so the name itself fits.
-.fc.long .fl {
-  display: none;
+// Two cells wide with its "Category:"/"Base:" word always shown, so it is clear what the search covers.
+.fc {
+  grid-column: span 2;
+}
+
+.fc .fl {
+  flex: none;
 }
 
 .fc .fv {
@@ -249,7 +253,9 @@
 }
 
 .flags {
+  grid-column: -2 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 4px;

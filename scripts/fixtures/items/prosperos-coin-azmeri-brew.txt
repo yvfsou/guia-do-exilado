@@ -1,0 +1,12 @@
+Item Class: Coin
+Rarity: Magic
+ Prospero's Coin - Azmeri Brew
+--------
+Item Level: 52
+--------
+{ Prefix Modifier "" (Tier: 2) }
+25(15-25)% increased Stun Threshold
+{ Suffix Modifier "- Azmeri Brew" (Tier: 1) }
+83(80-100)% of Mana Recovery from Flasks also applies to Life
+--------
+Corrupted

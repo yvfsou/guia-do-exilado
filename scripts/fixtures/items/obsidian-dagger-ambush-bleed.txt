@@ -1,0 +1,29 @@
+Item Class: Daggers
+Rarity: Rare
+Carrion Slicer
+Obsidian Dagger
+--------
+Physical Damage: 35-92 (augmented)
+Lightning Damage: 1-20 (lightning)
+Critical Hit Chance: 16.00%
+Attacks per Second: 1.80
+--------
+Requires: Level 36, 39 Dex, 29 Int
+--------
+Sockets: S 
+--------
+Item Level: 47
+--------
+Adds 1 to 20 Lightning Damage (rune)
+--------
+{ Implicit Modifier }
+Ambushing Hits with this weapon inflict Bleeding
+--------
+{ Prefix Modifier "Bloodthirsty" (Tier: 4) — Damage, Physical, Attack }
+130(110-134)% increased Physical Damage
+{ Prefix Modifier "Burnished" (Tier: 8) — Damage, Physical, Attack }
+Adds 5(4-6) to 11(7-11) Physical Damage
+{ Suffix Modifier "of the Prodigy" (Tier: 6) — Attribute }
++14(13-16) to Intelligence
+{ Suffix Modifier "of Regrowth" (Tier: 2) — Life, Attack }
+Grants 4 Life per Enemy Hit

@@ -362,4 +362,18 @@ if (!translate) {
   });
 }
 
+test('item que o personagem não pode usar: o aviso não vira o nome', () => {
+  const it = parseItem(byName('items/snare-trap-cannot-use.txt'));
+  assert.deepEqual([it.itemClass, it.rarity, it.name, it.base, it.itemLevel], ['Traps', 'Rare', 'Dread Tool', 'Snare Trap', 53]);
+  const pt = parseItem('Item Class: Traps\nRarity: Rare\nVocê não pode usar este item. Os efeitos serão ignorados.\n--------\nDread Tool\nSnare Trap\n--------\nItem Level: 53');
+  assert.deepEqual([pt.name, pt.base, pt.itemLevel], ['Dread Tool', 'Snare Trap', 53]);
+});
+
+test('1.0: "Unidentified (Tier 2)" marca não identificado com o tier, e a base vem da linha única', () => {
+  const it = parseItem(byName('items/cryptic-helm-unidentified-tier.txt'));
+  assert.deepEqual([it.unidentified, it.unidTier, it.base, it.itemLevel], [true, 2, 'Cryptic Helm', 71]);
+  const old = parseItem('Item Class: Helmets\nRarity: Rare\nCryptic Helm\n--------\nItem Level: 71\n--------\nUnidentified');
+  assert.deepEqual([old.unidentified, old.unidTier], [true, null]);
+});
+
 done();

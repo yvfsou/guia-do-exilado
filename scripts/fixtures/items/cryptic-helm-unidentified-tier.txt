@@ -1,0 +1,12 @@
+Item Class: Helmets
+Rarity: Rare
+Cryptic Helm
+--------
+Armour: 188
+Evasion Rating: 171
+--------
+Requires: 54 Strength, 54 Dex
+--------
+Item Level: 71
+--------
+Unidentified (Tier 2)

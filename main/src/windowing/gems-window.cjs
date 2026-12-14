@@ -4,6 +4,7 @@
 const { BrowserWindow, screen, globalShortcut, clipboard, ipcMain } = require('electron');
 const { foregroundInfo, sendCtrlTap, isKeyDown } = require('../app/win32.cjs');
 const shared = require('../app/shared.cjs');
+const { escHandledByGuide } = require('../shortcuts/guide-keys.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const { PRELOAD } = require('../app/constants.cjs');
 const { applyZoom, kindZoom } = require('./zoom.cjs');
@@ -203,7 +204,7 @@ function startWhileOpen() {
 
 // Pinned, Esc is let go so it reaches the game (a global shortcut would take it).
 function syncEscBinding() {
-  const want = gemsState.visible && shared.config?.window?.escMenu === false && !isGemsPinned();
+  const want = gemsState.visible && !escHandledByGuide() && !isGemsPinned();
   if (want && !escBound) {
     try {
       escBound = globalShortcut.register('Escape', closeGems);

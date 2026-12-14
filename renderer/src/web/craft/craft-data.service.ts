@@ -5,6 +5,8 @@ import { ConfigService } from '../background/config.service';
 import type { CraftClassData, CraftIndex, CraftItem, Omen } from './craft-types';
 
 const CDN = 'https://web.poecdn.com';
+// poe.ninja now sends full image links; older answers sent a path on the GGG CDN.
+const imageUrl = (image: string): string => (!image ? '' : /^https?:\/\//.test(image) ? image : CDN + image);
 const CACHE_KEY = 'gde.craft.prices.v1';
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const MAX_RETRY_S = 15;
@@ -124,9 +126,9 @@ export class CraftDataService {
           if (!r.ok || !r.data) return r.ok ? null : Math.min(MAX_RETRY_S, Math.max(1, r.retry ?? 0));
           const exRate = r.data.rates['exalted'] ?? 0;
           if (kind === 'Currency' && exRate) this.exPerDivine.set(exRate);
-          for (const line of Object.values(r.data.lines)) out[line.name.toLowerCase()] = { icon: line.image ? CDN + line.image : '', ex: exRate ? line.value * exRate : null };
+          for (const line of Object.values(r.data.lines)) out[line.name.toLowerCase()] = { icon: imageUrl(line.image), ex: exRate ? line.value * exRate : null };
           // Listed with no trades in this league: icon only, no quote.
-          for (const it of Object.values(r.data.unpriced ?? {})) out[it.name.toLowerCase()] ??= { icon: it.image ? CDN + it.image : '', ex: null };
+          for (const it of Object.values(r.data.unpriced ?? {})) out[it.name.toLowerCase()] ??= { icon: imageUrl(it.image), ex: null };
           this.info.set({ ...out });
           return null;
         } catch {

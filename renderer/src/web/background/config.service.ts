@@ -11,7 +11,7 @@ const SEED_STRINGS: SavedString[] = [
 ];
 
 /** Config format version; goes up when a default changes and needs migration. */
-const CONFIG_VERSION = 18;
+const CONFIG_VERSION = 19;
 
 export const APP_SCALE_DEFAULT = 1;
 
@@ -21,7 +21,7 @@ const DEFAULT_CONFIG: AppConfig = {
   guide: { showOptionals: true, autoAdvance: true },
   timer: { enabled: true, autoStart: true },
   hud: { enabled: true, locked: true, onlyWithGame: true, opacity: 0.94, showTimers: true, hideOutsideCampaign: true, scale: 1, sizes: { hud: 1, alarm: 1, note: 1, price: 1, compare: 1, layouts: 1, gems: 1, tree: 1, stash: 1, runes: 1, follow: 1, notice: 1, live: 1 }, layout: 'panel' },
-  hotkeys: { prev: '', next: '', pause: '', toggleHud: '', omnikey: 'Capslock', hideout: 'F5', macroMenu: 'F3', regexMenu: 'F6', priceCheck: 'Ctrl+D', priceLocked: 'Ctrl+Alt+D', pobCompare: 'Ctrl+Shift+C', zoneLayouts: 'Alt+L', passiveTree: 'Alt+T', stashPrices: 'F7', runeshape: 'Alt+R', followBuild: 'Alt+B', liveSearch: 'F8', gemSetPrev: 'Q', gemSetNext: 'E', treePrev: 'Q', treeNext: 'E', treeZoomIn: '=', treeZoomOut: '-', treeUp: 'Up', treeDown: 'Down', treeLeft: 'Left', treeRight: 'Right' },
+  hotkeys: { prev: '', next: '', pause: '', toggleHud: 'Alt+H', guideHold: 'Escape', openGuide: 'Shift+Space', omnikey: 'Capslock', hideout: 'F5', macroMenu: 'F3', regexMenu: 'F6', priceCheck: 'Ctrl+D', priceLocked: 'Ctrl+Alt+D', pobCompare: 'Ctrl+Shift+C', zoneLayouts: 'Alt+L', passiveTree: 'Alt+T', stashPrices: 'F7', runeshape: 'Alt+R', followBuild: 'Alt+B', liveSearch: 'F8', gemSetPrev: 'Q', gemSetNext: 'E', treePrev: 'Q', treeNext: 'E', treeZoomIn: '=', treeZoomOut: '-', treeUp: 'Up', treeDown: 'Down', treeLeft: 'Left', treeRight: 'Right' },
   layouts: { enabled: true, pos: null, pinned: false },
   // New sections and keys need no migration: merge() fills them in.
   // --- slot: anoints ---
@@ -275,6 +275,24 @@ export class ConfigService {
     if ((cfg.version ?? 1) < 18) {
       // v18: overlay 100% = old 110% again.
       cfg = { ...(overlaysRescaled ? cfg : rescaleOverlays(cfg, 1.1)), version: 18 };
+      await bridge.config.set(cfg);
+    }
+    if ((cfg.version ?? 1) < 19) {
+      // v19: Guide keys can be changed, HUD toggle on Alt+H; a key the player already gave another action keeps it.
+      const usedBy = (name: string) =>
+        new Set(
+          Object.entries(cfg.hotkeys)
+            .filter(([k]) => k !== name)
+            .map(([, v]) => String(v || '').trim().toLowerCase())
+            .filter(Boolean),
+        );
+      const keep = (name: 'toggleHud' | 'openGuide', want: string) => {
+        const cur = String(cfg.hotkeys[name] || '').trim();
+        if (cur && cur.toLowerCase() !== want.toLowerCase()) return cur;
+        return usedBy(name).has(want.toLowerCase()) ? '' : want;
+      };
+      cfg = { ...cfg, hotkeys: { ...cfg.hotkeys, toggleHud: keep('toggleHud', 'Alt+H') } };
+      cfg = { ...cfg, version: 19, hotkeys: { ...cfg.hotkeys, openGuide: keep('openGuide', 'Shift+Space') } };
       await bridge.config.set(cfg);
     }
     if (!cfg.regex.seeded) {

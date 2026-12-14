@@ -20,7 +20,7 @@
   </div>
 
   <div class="row sub">
-    @for (r of s.rewards.slice(0, 2); track $index) {
+    @for (r of rewardLines(); track $index) {
       <app-reward-line class="it rw" [from]="r.from" [items]="r.items" [iconSize]="17" />
     }
     @for (o of s.optionals.slice(0, s.optionals[0]?.league ? 4 : 3); track $index) {

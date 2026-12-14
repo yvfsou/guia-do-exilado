@@ -1,6 +1,6 @@
 {
   "name": "guia-do-exilado",
-  "version": "0.8.5",
+  "version": "0.9.0",
   "scripts": {
     "ng": "ng",
     "content": "node dataParser/build-content.mjs",
@@ -56,6 +56,7 @@
     "test:item-parser": "node --no-warnings scripts/test-item-parser.mjs",
     "test:price-filters": "node --no-warnings scripts/test-price-filters.mjs",
     "test:trade-query": "node --no-warnings scripts/test-trade-query.mjs",
+    "test:debug-items": "node --no-warnings scripts/test-debug-items.mjs",
     "test:pob-evaluator": "node --no-warnings scripts/test-pob-evaluator.mjs",
     "test:lootfilter-text": "node --no-warnings scripts/test-lootfilter-text.mjs",
     "test:compare-text": "node --no-warnings scripts/test-compare-text.mjs",

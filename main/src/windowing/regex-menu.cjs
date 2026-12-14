@@ -3,6 +3,7 @@ const { BrowserWindow, screen, globalShortcut, clipboard, ipcMain } = require('e
 const { foregroundInfo, sendCtrlTap, isKeyDown, keyRepeatDelayMs, vkOf } = require('../app/win32.cjs');
 const { createPressGuard } = require('../shortcuts/one-press.cjs');
 const shared = require('../app/shared.cjs');
+const { escHandledByGuide } = require('../shortcuts/guide-keys.cjs');
 const { PRELOAD } = require('../app/constants.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const { regexWidth, applyZoom } = require('./zoom.cjs');
@@ -115,7 +116,7 @@ async function openRegexMenu() {
       /* key already taken */
     }
   }
-  if (shared.config?.window?.escMenu === false) {
+  if (!escHandledByGuide()) {
     try {
       escBound = globalShortcut.register('Escape', closeRegexMenu) || escBound;
     } catch {

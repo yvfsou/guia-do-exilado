@@ -184,6 +184,9 @@ export interface AppConfig {
     next: string;
     pause: string;
     toggleHud: string;
+    // Held: opens the Guide over the game; a quick tap goes on to the game.
+    guideHold: string;
+    openGuide: string;
     omnikey: string;
     hideout: string;
     macroMenu: string;

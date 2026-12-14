@@ -10,6 +10,8 @@ export type HotkeyName = keyof AppConfig['hotkeys'];
 // `single`: a key read inside an open overlay (one key, no modifiers, saved as Windows names it; see singleKeyName).
 const RESERVED = new Set(['Ctrl+Alt+C', 'Ctrl+C', 'Ctrl+V', 'Ctrl+F', 'Ctrl+A']);
 // Key names Electron's globalShortcut understands; dead keys, Ç, AltGraph and the like would never register.
+// Keys whose held state main can read (win32 vkOf): the Guide's hold key must be one of them.
+const HOLD_KEY = /^([A-Z0-9]|F([1-9]|1\d|2[0-4])|Space|Tab|Enter|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Up|Down|Left|Right|Capslock|Escape|=|-)$/;
 const ELECTRON_KEY = /^([A-Z0-9]|F([1-9]|1\d|2[0-4])|Space|Tab|Capslock|NumLock|ScrollLock|Backspace|Delete|Insert|Enter|Up|Down|Left|Right|Home|End|PageUp|PageDown|Escape|PrintScreen|[)!@#$%^&*(:;+=<,_\->.?/~`{\][|\\}"'])$/;
 
 @Component({
@@ -48,6 +50,11 @@ export class HotkeyFieldComponent {
     if (ev.key === 'Tab') return; // Tab / Shift+Tab move between fields (never captured)
     ev.preventDefault();
     const name = this.name();
+    // The Guide's hold key may be ESC itself (its default); there only Backspace/Delete clear it.
+    if (ev.key === 'Escape' && name === 'guideHold' && !ev.ctrlKey && !ev.altKey && !ev.shiftKey) {
+      this.assign('Escape');
+      return;
+    }
     if (ev.key === 'Escape' || ev.key === 'Backspace' || ev.key === 'Delete') {
       this.cfg.patch('hotkeys', { [name]: '' } as never);
       return;
@@ -73,6 +80,7 @@ export class HotkeyFieldComponent {
     const combo = [...mods, key].join('+');
     // Shift+letter would eat capitals in chat; the others are the keys the app itself sends to the game.
     if ((mods.length === 1 && mods[0] === 'Shift' && key.length === 1) || RESERVED.has(combo)) return;
+    if (name === 'guideHold' && !HOLD_KEY.test(key)) return;
     this.assign(combo);
   }
 

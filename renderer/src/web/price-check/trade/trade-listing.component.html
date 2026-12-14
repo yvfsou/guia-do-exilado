@@ -33,6 +33,9 @@
             <img [src]="r.image" alt="" class="ico s" />
           }
           <small>{{ r.currencyText | game }}</small>
+          @if (svc.normalized(r); as nv) {
+            <small class="norm">({{ nv }})</small>
+          }
           @if (r.instant) {
             <span class="inst" [title]="'price.instant' | t">⚡</span>
           }

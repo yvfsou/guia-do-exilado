@@ -3,6 +3,8 @@ import { bridge } from '../background/bridge';
 import { IconsService } from '../background/icons.service';
 
 const CDN = 'https://web.poecdn.com';
+// poe.ninja now sends full image links; older answers sent a path on the GGG CDN.
+const imageUrl = (image: string): string => (!image ? '' : /^https?:\/\//.test(image) ? image : CDN + image);
 
 @Injectable({ providedIn: 'root' })
 export class GuideIconsService {
@@ -32,7 +34,7 @@ export class GuideIconsService {
         kinds.map(async (k) => {
           const r = await bridge.price.ninja(league, k);
           if (!r.ok || !r.data) return;
-          for (const line of Object.values(r.data.lines)) if (line.image) out[line.name.toLowerCase()] = CDN + line.image;
+          for (const line of Object.values(r.data.lines)) if (line.image) out[line.name.toLowerCase()] = imageUrl(line.image);
         }),
       );
       this.map.set(out);

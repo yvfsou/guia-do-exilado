@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { validatePobPath, detectCommonPobInstallation } = require('./pob-discovery.cjs');
+const { parseLuaTable } = require('./lua-table.cjs');
 
 const TREE_VERSION_RE = /^\d+_\d+$/;
 const MAX_TREE_BYTES = 64 * 1024 * 1024;
@@ -52,25 +53,52 @@ function treeVersions(program) {
   } catch {
     return [];
   }
-  return names.filter((n) => TREE_VERSION_RE.test(n) && fs.existsSync(path.join(dir, n, 'tree.json'))).sort(newerFirst);
+  return names.filter((n) => TREE_VERSION_RE.test(n) && treeFile(path.join(dir, n))).sort(newerFirst);
 }
 
-function readJson(file, maxBytes) {
+function readText(file, maxBytes) {
   const st = fs.statSync(file);
   if (st.size > maxBytes) throw new Error(`file too large: ${path.basename(file)}`);
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return fs.readFileSync(file, 'utf8');
 }
 
+// PoB2 ships tree.json up to 0_5; from 1_0 on the folder only has tree.lua (same data).
+function treeFile(dir) {
+  for (const name of ['tree.json', 'tree.lua']) {
+    const file = path.join(dir, name);
+    if (fs.existsSync(file)) return file;
+  }
+  return null;
+}
+
+// Size and mtime in the key: a PoB2 update while the app runs is read again.
+function treeStamp(program, version) {
+  const file = treeFile(path.join(program, 'TreeData', version));
+  if (!file) return `${version}|none`;
+  const st = fs.statSync(file);
+  return `${version}|${st.size}|${st.mtimeMs}`;
+}
+
+// Not cached: callers keep only what they extract (trimmed tree, recipes), never the multi-MB raw tree.
 function rawTree(program, version) {
-  const key = `${program}|raw-tree|${version}`;
-  if (!cache.has(key)) cache.set(key, readJson(path.join(program, 'TreeData', version, 'tree.json'), MAX_TREE_BYTES));
-  return cache.get(key);
+  const file = treeFile(path.join(program, 'TreeData', version));
+  if (!file) throw new Error(`no tree data for ${version}`);
+  const text = readText(file, MAX_TREE_BYTES);
+  return file.endsWith('.lua') ? parseLuaTable(text) : JSON.parse(text);
+}
+
+// Drops entries of the same kind and version left over from before a PoB2 update.
+function cacheSet(prefix, stamp, value) {
+  const version = stamp.split('|')[0];
+  for (const k of cache.keys()) if (k.startsWith(`${prefix}${version}|`) && k !== prefix + stamp) cache.delete(k);
+  cache.set(prefix + stamp, value);
 }
 
 /** Node `group` is the 1-based index used by tree.json. */
 function trimTree(tree, version) {
   const nodes = {};
   for (const n of Object.values(tree.nodes || {})) {
+    if (!n) continue;
     const id = Number(n.skill);
     if (!Number.isInteger(id)) continue;
     const out = {
@@ -92,9 +120,12 @@ function trimTree(tree, version) {
     nodes[id] = out;
   }
   const groups = {};
-  (tree.groups || []).forEach((g, i) => {
-    if (g) groups[i + 1] = { x: g.x, y: g.y };
-  });
+  // tree.json: array (index + 1 = group id); a gappy tree.lua table may come as an object keyed by id.
+  const rawGroups = tree.groups || [];
+  const groupEntries = Array.isArray(rawGroups) ? rawGroups.map((g, i) => [i + 1, g]) : Object.entries(rawGroups);
+  for (const [id, g] of groupEntries) {
+    if (g) groups[id] = { x: g.x, y: g.y };
+  }
   const startNodes = {};
   for (const n of Object.values(nodes)) for (const cls of n.classesStart || []) startNodes[cls] = n.id;
   const classes = (tree.classes || []).map((c) => ({
@@ -123,13 +154,21 @@ function treeJson(pobPath, version) {
   const versions = treeVersions(program);
   if (!versions.length) return fail('POB2_NO_TREE', 'No passive tree data in Path of Building 2.');
   const v = versions.includes(String(version || '')) ? String(version) : versions[0];
-  const key = `${program}|tree|${v}`;
   try {
-    if (!cache.has(key)) cache.set(key, trimTree(rawTree(program, v), v));
-    return { ok: true, data: { ...cache.get(key), versions } };
+    const prefix = `${program}|tree|`;
+    const stamp = treeStamp(program, v);
+    if (!cache.has(prefix + stamp)) cacheSet(prefix, stamp, trimTree(rawTree(program, v), v));
+    return { ok: true, data: { ...cache.get(prefix + stamp), versions } };
   } catch (err) {
     return fail('POB2_READ_FAILED', String(err?.message || err));
   }
+}
+
+function recipesOf(tree) {
+  return Object.values(tree.nodes || {})
+    .filter((n) => n && Array.isArray(n.recipe) && n.recipe.length === 3)
+    .map((n) => ({ id: Number(n.skill), name: n.name || '', stats: Array.isArray(n.stats) ? n.stats.map(String) : [], recipe: n.recipe.map(String) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Anoint recipes of the newest tree: the notables' three-emotion `recipe` (English base names). */
@@ -138,15 +177,26 @@ function anointRecipes(pobPath) {
   if (!program) return MISSING();
   const versions = treeVersions(program);
   if (!versions.length) return fail('POB2_NO_TREE', 'No passive tree data in Path of Building 2.');
-  const v = versions[0];
-  const key = `${program}|anoints|${v}`;
   try {
+    const prefix = `${program}|anoints|`;
+    const stamp = treeStamp(program, versions[0]);
+    const key = prefix + stamp;
     if (!cache.has(key)) {
-      const recipes = Object.values(rawTree(program, v).nodes || {})
-        .filter((n) => Array.isArray(n.recipe) && n.recipe.length === 3)
-        .map((n) => ({ id: Number(n.skill), name: n.name || '', stats: Array.isArray(n.stats) ? n.stats.map(String) : [], recipe: n.recipe.map(String) }))
-        .sort((a, b) => a.name.localeCompare(b.name));
-      cache.set(key, { version: v, recipes });
+      // PoB2's first 1_0 tree came without recipes: use the newest tree that has them.
+      let found = { version: versions[0], recipes: [] };
+      for (const v of versions) {
+        let recipes = [];
+        try {
+          recipes = recipesOf(rawTree(program, v));
+        } catch {
+          continue; // one broken older tree must not hide the others
+        }
+        if (recipes.length) {
+          found = { version: v, recipes };
+          break;
+        }
+      }
+      cacheSet(prefix, stamp, found);
     }
     return { ok: true, data: cache.get(key) };
   } catch (err) {

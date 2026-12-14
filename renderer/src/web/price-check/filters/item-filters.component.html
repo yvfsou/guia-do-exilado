@@ -5,21 +5,18 @@
   <div class="fgrid">
     @let catName = (p.canToggleBase ? (p.filters.byBase ? p.baseType : p.categoryLabel) : p.fixedLabel) | game;
     @if (p.canToggleBase) {
-      <button class="fc" [class.long]="catName.length > 9" (click)="state.setFilter('byBase', !p.filters.byBase)" [title]="'price.catHint' | t">
-        <span class="fl">{{ 'price.category' | t }}</span>
+      <button class="fc" (click)="state.setFilter('byBase', !p.filters.byBase)" [title]="'price.catHint' | t">
+        <span class="fl">{{ (p.filters.byBase ? 'price.baseLabel' : 'price.category') | t }}:</span>
         <span class="fv">{{ catName }}</span>
         <svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     } @else {
-      <span class="fc static" [class.long]="catName.length > 9" [title]="catName">
-        <span class="fl">{{ 'price.category' | t }}</span>
+      <span class="fc static" [title]="catName">
+        <span class="fl">{{ (p.unique || p.filters.byBase ? 'price.baseLabel' : 'price.category') | t }}:</span>
         <span class="fv">{{ catName }}</span>
       </span>
     }
     @for (c of numChips(); track c.key) {
-      @if ($index === 1 && hasFlags()) {
-        <ng-container [ngTemplateOutlet]="flags" />
-      }
       @let nf = p.filters[c.key];
       <div class="fr" [class.off]="!nf.enabled">
         <span class="fl tg-l" (click)="toggleNum(c.key)" [title]="(c.label | t) + (c.maxOnly ? ' ≤' : '')">{{ c.label | t }}{{ c.maxOnly ? ' ≤' : '' }}</span>
@@ -33,18 +30,18 @@
         </span>
       </div>
     }
-    @if (numChips().length < 2 && hasFlags()) {
-      <ng-container [ngTemplateOutlet]="flags" />
-    }
     @if (p.canBase) {
       <button class="fr fb" [class.on]="p.preset === 'base'" (click)="togglePreset()" [title]="'price.presetBaseHint' | t">
         <span class="fl">{{ 'price.presetLabel' | t }}</span>
         <span class="fv">{{ (p.preset === 'base' ? 'price.presetBase' : 'price.presetMods') | t }}</span>
       </button>
     }
+    @if (hasFlags()) {
+      <ng-container [ngTemplateOutlet]="flags" />
+    }
   </div>
 
-  <!-- Flags sit at the end of the first row, after the category and the first number. -->
+  <!-- Flags close the block, always in the right-hand column. -->
   <ng-template #flags>
     <div class="flags">
       @if (p.foilItem) {

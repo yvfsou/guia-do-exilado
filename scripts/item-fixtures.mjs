@@ -1,4 +1,5 @@
 // Shared loader for the real item texts copied from the game (Ctrl+Alt+C). Used by test-item-parser, test-price-filters and test-trade-query.
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { registerHooks } from 'node:module';
@@ -82,8 +83,9 @@ export function runner(title) {
 
 // Same lookups as PriceDataService.doLoad (that class needs Angular and the Electron bridge, so it cannot load here).
 export async function makePriceData(en) {
-  const { findStat, statCandidates, tradeKey } = await import('../renderer/src/web/price-check/trade/stat-match.ts');
+  const { addStatEntry, lookupStat, matchLine, tradeKey } = await import('../renderer/src/web/price-check/trade/stat-match.ts');
   const statByKey = new Map();
+  const textById = new Map();
   const localById = new Map();
   const optionStats = [];
   const locals = [];
@@ -94,8 +96,9 @@ export async function makePriceData(en) {
   for (const g of en.stats) {
     for (const e of g.entries) {
       const key = tradeKey(e.text);
+      textById.set(e.id, e.text);
       if (!statByKey.has(key)) statByKey.set(key, new Map());
-      if (!statByKey.get(key).has(g.id)) statByKey.get(key).set(g.id, { id: e.id, text: e.text });
+      addStatEntry(statByKey.get(key), g.id, { id: e.id, text: e.text }, localById);
       const local = / \(local\)$/i.exec(e.text);
       if (local) locals.push({ type: g.id, base: tradeKey(e.text.slice(0, local.index)), id: e.id });
       if (e.option?.options?.length && e.text.includes('#')) {
@@ -124,16 +127,10 @@ export async function makePriceData(en) {
       staticById.set(e.id, entry);
     }
   }
-  const statId = (key, types) => findStat(statByKey, key, types);
+  const siteText = (id) => textById.get(id);
   return {
-    statId,
-    matchStat(text, types) {
-      for (const c of statCandidates(text)) {
-        const hit = statId(c.key, types);
-        if (hit) return { hit, key: c.key, values: c.values };
-      }
-      return null;
-    },
+    statId: (key, types, ctx) => lookupStat(statByKey, siteText, key, types, ctx),
+    matchStat: (text, types, ctx) => matchLine(statByKey, siteText, text, types, ctx),
     localOf: (id) => localById.get(id),
     optionStat(line, types) {
       const t = line.toLowerCase().replace(/\s*\((?:passive|notable)[^)]*\)\s*$/, '').trim();
@@ -153,3 +150,49 @@ export async function makePriceData(en) {
 
 // Data service with nothing loaded: every lookup misses.
 export const EMPTY_DATA = { statId: () => null, matchStat: () => null, localOf: () => undefined, optionStat: () => null, hasType: () => false, uniquesOf: () => [], currency: () => undefined };
+
+export const LISTINGS = ['securable', 'available', 'online', 'any'];
+const GROUPS = new Set(['type_filters', 'equipment_filters', 'req_filters', 'misc_filters', 'map_filters', 'trade_filters']);
+
+// Shape every query must have to be accepted by the site.
+// `plan`: in the simple search only the twins of one stat (same mod on foci, staves and wands) may stay in a count group.
+export function checkQuery(label, q, simple, plan) {
+  const twinSets = new Set((plan?.stats ?? []).flatMap((s) => [s.twins?.length ? [s.tradeId, ...s.twins] : null, s.altTwins?.length ? [s.alt, ...s.altTwins] : null]).filter(Boolean).map((l) => [...l].sort().join()));
+  const json = JSON.stringify(q);
+  assert.deepEqual(JSON.parse(json), q, `${label}: valor que não vira JSON (undefined/NaN/função)`);
+  assert.ok(!/null|NaN|Infinity/.test(json), `${label}: null ou NaN na busca`);
+  assert.deepEqual(q.sort, { price: 'asc' });
+  const { query } = q;
+  assert.ok(LISTINGS.includes(query.status.option), label);
+  for (const g of Object.keys(query.filters)) assert.ok(GROUPS.has(g), `${label}: grupo desconhecido ${g}`);
+  assert.deepEqual(query.filters.trade_filters.filters.collapse, { option: 'true' });
+  assert.equal(query.stats[0].type, 'and');
+  const seen = [];
+  for (const [i, group] of query.stats.entries()) {
+    assert.ok(['and', 'count'].includes(group.type), `${label}: grupo ${group.type}`);
+    if (group.type === 'count') {
+      assert.ok(i > 0 && (!simple || twinSets.has(group.filters.map((f) => f.id).sort().join())), `${label}: grupo count na busca simples`);
+      assert.deepEqual(group.value, { min: 1 });
+      assert.ok(group.filters.length >= 2 && group.filters.length <= 4, `${label}: count com ${group.filters.length} ids`);
+    }
+    for (const f of group.filters) {
+      assert.match(f.id, /^[a-z]+\.[\w|]+$/, `${label}: id ${f.id}`);
+      assert.equal(typeof f.disabled, 'boolean');
+      if (simple) assert.equal(f.disabled, false, `${label}: filtro desligado na busca simples`);
+      for (const [k, v] of Object.entries(f.value)) {
+        assert.ok(['min', 'max', 'option'].includes(k), `${label}: chave ${k}`);
+        if (k !== 'option') assert.ok(Number.isFinite(v) && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, `${label}: ${f.id}.${k} = ${v}`);
+      }
+      if (f.value.min !== undefined && f.value.max !== undefined) assert.ok(f.value.min <= f.value.max);
+      if (group.type === 'and') seen.push(f.id);
+    }
+  }
+  assert.deepEqual(seen.filter((id, i) => seen.indexOf(id) !== i), [], `${label}: id repetido no grupo and`);
+  for (const [g, { filters }] of Object.entries(query.filters)) {
+    for (const [k, v] of Object.entries(filters)) {
+      assert.equal(typeof v, 'object', `${label}: ${g}.${k}`);
+      for (const n of ['min', 'max']) if (v[n] !== undefined) assert.ok(Number.isFinite(v[n]), `${label}: ${g}.${k}.${n}`);
+    }
+  }
+  assert.ok(json.length < 8000, `${label}: busca enorme (${json.length})`);
+}

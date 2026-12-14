@@ -8,7 +8,7 @@ import { buildExchangeQuery } from './pathofexile-bulk';
 import { buildSearchQuery, statIds } from './pathofexile-trade';
 import { type Listing, type PricePlan } from '../filters/interfaces';
 import type { BulkRow, ExchangeResult, FetchedItem, ListingRow, NinjaRef } from './price.models';
-import { fullDate, groupListings, sellerStatus, timeAgo, toListingRows } from './listing-rows';
+import { DIV_FROM, fullDate, groupListings, normalizedPrice, sellerStatus, timeAgo, toListingRows } from './listing-rows';
 import { ninjaLeagueSlug } from '../../background/ninja-slug';
 
 export type { BulkRow, ListingRow, NinjaRef } from './price.models';
@@ -184,7 +184,7 @@ export class PriceService {
   parts(div: number | null | undefined): { n: string; id: string; text: string } {
     const core = this.core();
     const perDiv = this.rates[core];
-    const useDiv = div == null || div >= 0.8 || !perDiv;
+    const useDiv = div == null || div >= DIV_FROM || !perDiv;
     const id = useDiv ? 'divine' : core;
     const v = div == null ? 0 : useDiv ? div : div * perDiv;
     return { n: div == null ? '—' : this.num(v), id, text: this.data.currency(id)?.text ?? id };
@@ -198,8 +198,15 @@ export class PriceService {
     if (div == null) return '—';
     const core = this.core();
     const perDiv = this.rates[core];
-    if (div >= 0.8 || !perDiv) return `${this.num(div)} div`;
+    if (div >= DIV_FROM || !perDiv) return `${this.num(div)} div`;
     return `${this.num(div * perDiv)} ${core === 'exalted' ? 'ex' : 'c'}`;
+  }
+
+  // Listing price converted like EE2 shows it next to the original: "(12 ex)".
+  normalized(row: ListingRow): string {
+    const v = normalizedPrice(row, this.core(), this.rates[this.core()]);
+    if (!v) return '';
+    return `${this.num(v.n)} ${v.id === 'divine' ? 'div' : v.id === 'exalted' ? 'ex' : 'c'}`;
   }
 
   num(n: number): string {

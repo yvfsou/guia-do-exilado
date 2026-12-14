@@ -1,0 +1,10 @@
+Item Class: Coin
+Rarity: Magic
+ Prospero's Coin - Price of Power
+--------
+Item Level: 72
+--------
+{ Prefix Modifier "" (Tier: 2) — Mana }
+13(10-15)% increased Mana Cost Efficiency
+--------
+Corrupted

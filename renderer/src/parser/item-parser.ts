@@ -42,6 +42,8 @@ export interface ParsedItem {
   twiceCorrupted: boolean;
   sanctified: boolean;
   unidentified: boolean;
+  // 1.0: "Unidentified (Tier 2)" on rares and magic items.
+  unidTier: number | null;
   mirrored: boolean;
   // Unique with alternate art (its own price).
   foil: boolean;
@@ -52,6 +54,7 @@ export interface ParsedItem {
 }
 
 const SEP = /^-{8}$/;
+const CANNOT_USE = /^(You cannot use this item\. Its stats will be ignored\.?|Você não pode usar este item\. Os efeitos serão ignorados\.?)$/;
 const HEADER = /^\{\s*([A-Za-z ]*?)\s*Modifier(?:\s+"([^"]+)")?(?:\s*\((?:Tier|Rank):\s*(\d+)\))?(?:\s*—\s*(.+?))?\s*\}$/i;
 
 function headerKind(words: string): { kind: ModKind; origin: ModOrigin } {
@@ -139,6 +142,10 @@ export function parseItem(raw: string): ParsedItem | null {
     [[]],
   ).filter((s) => s.length);
 
+  // Like EE2: an item the character cannot use has a warning section before the name.
+  if (sections.length > 1 && sections[0].some((l) => CANNOT_USE.test(l))) {
+    sections.splice(0, 2, [...sections[0].filter((l) => !CANNOT_USE.test(l)), ...sections[1]]);
+  }
   const head = sections[0] ?? [];
   const get = (k: string) => head.find((l) => l.startsWith(k + ': '))?.slice(k.length + 2) ?? '';
   const names = head.filter((l) => !/^(Item Class|Rarity): /.test(l));
@@ -154,6 +161,7 @@ export function parseItem(raw: string): ParsedItem | null {
     twiceCorrupted: false,
     sanctified: false,
     unidentified: false,
+    unidTier: null,
     mirrored: false,
     foil: false,
     advanced: false,
@@ -165,10 +173,15 @@ export function parseItem(raw: string): ParsedItem | null {
   let afterItemLevel = false;
   for (const sec of sections.slice(1)) {
     const first = sec[0];
-    if (sec.length === 1 && /^(Corrupted|Twice Corrupted|Unidentified|Mirrored|Sanctified|Foil Unique)$/.test(first)) {
+    const unid = sec.length === 1 ? /^Unidentified(?: \(Tier (\d+)\))?$/.exec(first) : null;
+    if (unid) {
+      item.unidentified = true;
+      item.unidTier = unid[1] ? Number(unid[1]) : null;
+      continue;
+    }
+    if (sec.length === 1 && /^(Corrupted|Twice Corrupted|Mirrored|Sanctified|Foil Unique)$/.test(first)) {
       if (first === 'Corrupted') item.corrupted = true;
       if (first === 'Twice Corrupted') item.corrupted = item.twiceCorrupted = true;
-      if (first === 'Unidentified') item.unidentified = true;
       if (first === 'Mirrored') item.mirrored = true;
       if (first === 'Sanctified') item.sanctified = true;
       if (first === 'Foil Unique') item.foil = true;

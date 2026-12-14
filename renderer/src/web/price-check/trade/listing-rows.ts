@@ -87,3 +87,13 @@ export function groupListings(rows: ListingRow[]): ListingRow[] {
   }
   return out;
 }
+
+// Below this many divine the price shows in the chosen low-price currency.
+export const DIV_FROM = 0.8;
+
+// Like EE2's autoCurrency: the value in the low-price currency (or in divine when worth more); null when it would repeat the listing currency.
+export function normalizedPrice(row: Pick<ListingRow, 'currency' | 'div'>, core: string, perDiv: number | undefined): { n: number; id: string } | null {
+  if (row.div == null || !row.currency || row.currency === 'divine') return null;
+  const target = row.div >= DIV_FROM || !perDiv ? { n: row.div, id: 'divine' } : { n: row.div * perDiv, id: core };
+  return target.id === row.currency ? null : target;
+}

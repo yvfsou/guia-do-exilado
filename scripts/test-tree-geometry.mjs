@@ -194,5 +194,38 @@ if (!real.ok) {
   }
 }
 
+// Newest tree (1_0 on: only tree.lua): every node where PoB2 puts it, and the Shadow class present.
+const newest = pob2.treeJson('', '');
+const newestDir = process.env.APPDATA && path.join(process.env.APPDATA, 'Path of Building Community (PoE2)', 'TreeData', newest.data?.version || '');
+const newestLua = newestDir && path.join(newestDir, 'tree.lua');
+if (!newest.ok || newest.data.version === '0_5' || !fs.existsSync(newestLua)) {
+  console.log('(sem árvore mais nova que a 0_5 neste computador; parte da 1.0 pulada)');
+} else {
+  const t = newest.data;
+  const { parseLuaTable } = require(path.join(root, 'main/src/pob/lua-table.cjs'));
+  const raw = parseLuaTable(fs.readFileSync(newestLua, 'utf8'));
+  const k = raw.constants;
+  let worst = 0;
+  let count = 0;
+  for (const n of Object.values(raw.nodes)) {
+    if (n.group == null) continue;
+    const g = raw.groups[n.group - 1];
+    const ang = k.orbitAnglesByOrbit[n.orbit ?? 0][n.orbitIndex ?? 0];
+    const r = k.orbitRadii[n.orbit ?? 0];
+    const mine = geo.nodePosition(t, t.nodes[n.skill]);
+    if (!mine) {
+      ok(false, `${t.version}: nó ${n.skill} sem posição`);
+      continue;
+    }
+    worst = Math.max(worst, Math.abs(mine.x - (g.x + Math.sin(ang) * r)), Math.abs(mine.y - (g.y - Math.cos(ang) * r)));
+    count++;
+  }
+  ok(count > 4000, `${t.version}: árvore com ${count} nós`);
+  ok(worst < 1e-6, `${t.version}: posição igual à do PoB2 em todos os nós (maior diferença ${worst})`);
+  const shadow = t.classes.find((c) => c.name === 'Shadow');
+  ok(shadow && shadow.startNode && shadow.ascendancies.some((a) => a.name === 'Assassin'), `${t.version}: Shadow com início e Assassin`);
+  console.log(`árvore real ${t.version}: ${count} nós iguais ao PoB2`);
+}
+
 console.log(errors ? `\n${errors} erro(s) em ${checked} checagens` : `ok: ${checked} checagens`);
 process.exit(errors ? 1 : 0);

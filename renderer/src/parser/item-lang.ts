@@ -94,7 +94,7 @@ export function templateRegex(template: string): RegExp {
   return new RegExp('^' + src + '$', 'i');
 }
 
-type Entries = { id?: string; entries?: { name?: string; type?: string; text?: string }[] }[];
+type Entries = { id?: string; entries?: { id?: string; name?: string; type?: string; text?: string }[] }[];
 
 // The site returns both languages in the same order, so the position links each name.
 export function buildNameMap(enItems: Entries, ptItems: Entries, enStatic: Entries, ptStatic: Entries): Map<string, string> {
@@ -160,14 +160,22 @@ export function buildNameMap(enItems: Entries, ptItems: Entries, enStatic: Entri
       else break;
     }
   };
+  // Groups by id: the two lists can be saved on different days and a new group would shift every one after it.
   const pair = (en: Entries, pt: Entries) => {
-    en.forEach((g, gi) => {
-      const p = pt[gi];
-      if (!p || p.id !== g.id) return;
-      align(g.entries ?? [], p.entries ?? []);
-    });
+    for (const g of en) {
+      const p = pt.find((x) => x.id === g.id);
+      if (p) align(g.entries ?? [], p.entries ?? []);
+    }
   };
   pair(enItems, ptItems);
+  // Static entries have the same id in both languages: exact pairs first.
+  for (const g of enStatic) {
+    const p = new Map((ptStatic.find((x) => x.id === g.id)?.entries ?? []).map((e) => [e.id, e]));
+    for (const e of g.entries ?? []) {
+      const pe = e.id == null ? undefined : p.get(e.id);
+      if (pe) add(e, pe);
+    }
+  }
   pair(enStatic, ptStatic);
   return out;
 }
@@ -377,6 +385,11 @@ export function translateItemText(raw: string, d: PtDicts): string {
     }
     if (FLAGS[line]) {
       out.push(FLAGS[line]);
+      continue;
+    }
+    const unidTier = /^(?:Sem Identificação|Não [Ii]dentificado) \(Nível (\d+)\)$/.exec(line);
+    if (unidTier) {
+      out.push(`Unidentified (Tier ${unidTier[1]})`);
       continue;
     }
     if (line.startsWith('{')) {

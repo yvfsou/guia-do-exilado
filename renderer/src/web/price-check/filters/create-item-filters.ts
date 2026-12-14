@@ -33,7 +33,9 @@ export function createBasePlan(item: ParsedItem): PricePlan {
       // On if the item has more sockets than normal for the class, or is corrupted (can no longer change).
       sockets: nf(socketCount || null, socketCount > baseRuneSockets(item.itemClass) || (item.corrupted && socketCount > 0)),
       gemSockets: nf(null),
-      reqLevel: { enabled: false, min: null, max: item.levelReq ?? null },
+      unidTier: nf(null),
+      // Like EE2: only rare leveling items (level and item level up to 75) offer it, off by default.
+      reqLevel: { enabled: false, min: null, max: rarity === 'Rare' && (item.levelReq ?? 99) <= 75 && (item.itemLevel ?? 99) <= 75 ? (item.levelReq ?? null) : null },
       corrupted: 'any',
       twiceCorrupted: 'any',
       mirrored: 'any',
@@ -68,12 +70,17 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
   const plan: PricePlan = { ...base };
   if (item.unidentified) {
     plan.filters.byBase = true;
+    // Like EE2: the unidentified tier counts from tier 5 up.
+    if (item.unidTier) plan.filters.unidTier = { enabled: item.unidTier >= 5, min: item.unidTier, max: null };
     plan.reason = 'price.r.unidentified';
     if (rarity === 'Unique') plan.candidates = data.uniquesOf(item.base || item.name);
   } else if (isUnique) {
     plan.unique = { name: item.name, type: item.base };
     plan.category = null;
   } else if (rarity === 'Normal') {
+    plan.filters.byBase = true;
+  } else if (/^(Charms|Relics)$/.test(item.itemClass)) {
+    // Like EE2: each charm base has its own implicit and relic bases differ in shape, so the base is the default.
     plan.filters.byBase = true;
   }
   if (isWaystone) {
@@ -100,12 +107,12 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
   plan.canToggleBase = !!plan.baseType && !!plan.category && !isUnique && !isWaystone && !item.unidentified;
   if (isUnique) plan.fixedLabel = plan.baseType ?? '';
   if (!plan.canToggleBase && !plan.fixedLabel) plan.fixedLabel = plan.baseType ?? plan.categoryLabel;
-  // "Corrupted" already includes twice corrupted: there is no separate filter.
+  // One "Corrupted" choice; set to yes it searches the item's own kind (twice or once, like EE2).
   plan.filters.corrupted = 'any';
-  plan.filters.twiceCorrupted = 'any';
+  plan.filters.twiceCorrupted = item.twiceCorrupted ? 'yes' : 'any';
 
   // No category of its own in the app, but the site sells this base: searches by type (covers any item in the game).
-  const typeName = item.base || item.name;
+  const typeName = knownType(item, data);
   if (!plan.category && !plan.unique && !plan.filters.byBase && !plan.gem && typeName && data.hasType(typeName)) {
     plan.filters.byBase = true;
     plan.baseType = typeName;
@@ -115,4 +122,19 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
     return { ...plan, mode: 'unsupported', reason: 'price.r.unsupported', reasonArg: item.itemClass || '?' };
   }
   return plan;
+}
+
+// Magic name whose affix is not a mod name ("Prospero's Coin - Price of Power"): the longest run of words the site knows as a base.
+function knownType(item: ParsedItem, data: PriceDataService): string {
+  const typeName = item.base || item.name;
+  if (item.rarity !== 'Magic' || !typeName || data.hasType(typeName)) return typeName;
+  const words = item.name.split(' ');
+  // Two words at least: a single word ("Coin", "Ring") could be any base.
+  for (let len = words.length - 1; len >= 2; len--) {
+    for (let i = 0; i + len <= words.length; i++) {
+      const t = words.slice(i, i + len).join(' ');
+      if (data.hasType(t)) return t;
+    }
+  }
+  return typeName;
 }

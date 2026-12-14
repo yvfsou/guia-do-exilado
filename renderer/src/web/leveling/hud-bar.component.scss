@@ -98,12 +98,15 @@
   font-size: 19px;
 }
 
+// Long reward lists wrap item by item instead of running past the bar's edge.
 .rw {
   color: #f3ebe0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  white-space: normal;
 }
 
 .opt {
+  flex-wrap: wrap;
   color: #cbb8f5;
   .opt-ic {
     color: #a98be8;

@@ -50,13 +50,21 @@
 
 .drow {
   display: flex;
-  gap: 6px;
+  gap: 3px;
   margin: 4px 0;
 }
 
+// All four on one line; a long choice is cut and shown whole in its list.
 .drow .dd {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+// Lists on the right half open toward the left, so the window edge never cuts them.
+.drow .dd:last-child .dd-l,
+.drow .dd:nth-last-child(2) .dd-l {
+  left: auto;
+  right: 0;
 }
 
 .drow .dd-b {
@@ -65,15 +73,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
+  gap: 2px;
+  padding: 3px 4px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
+}
+
+.drow .dd-b .dl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .drow .dd-b .chev {
   flex: none;
+  width: 8px;
   color: var(--muted);
 }
 

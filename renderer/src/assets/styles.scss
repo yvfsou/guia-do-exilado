@@ -124,6 +124,10 @@ textarea {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+// Default is a white square where two scrollbars meet.
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
 
 .btn {
   display: inline-flex;

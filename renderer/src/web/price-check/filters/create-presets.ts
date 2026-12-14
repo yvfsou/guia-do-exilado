@@ -16,7 +16,7 @@ export function applyPreset(item: ParsedItem, plan: PricePlan, stats: StatFilter
   const crafted = item.mods.some((m) => m.origin === 'crafted');
   const craftingValue = (item.itemLevel ?? 0) >= ilvlCap(item.itemClass) - 15 || fractured || (item.quality ?? 0) > 20 || (item.itemClass === 'Jewels' && rarity === 'Magic') || socketCount > baseRuneSockets(item.itemClass);
   const finished = crafted || (item.quality ?? 0) === 20;
-  plan.canBase = !!plan.category && !isUnique && !isWaystone && !item.unidentified && !item.corrupted && (rarity === 'Rare' || rarity === 'Magic') && craftingValue && !finished && !/Charm|Relic|Tablet|Flask/.test(item.itemClass);
+  plan.canBase = !!plan.category && !isUnique && !isWaystone && !item.unidentified && !item.corrupted && (rarity === 'Rare' || rarity === 'Magic') && craftingValue && !finished && !/Charm|Relic|Tablet|Flask|Coin/.test(item.itemClass);
   const baseMode = preset === 'base' && plan.canBase;
   plan.preset = baseMode ? 'base' : 'pseudo';
   // Uniques do not use pseudo mods (the price depends on each mod); waystones only use the properties; the base sums nothing.
@@ -29,8 +29,10 @@ export function applyPreset(item: ParsedItem, plan: PricePlan, stats: StatFilter
     const f = plan.filters;
     const explicitCount = stats.filter((x) => x.tag === 'explicit').length;
     f.byBase = true;
+    f.reqLevel = { enabled: false, min: null, max: null };
     f.ilvl = { enabled: !!item.itemLevel, min: item.itemLevel ? Math.min(item.itemLevel, ilvlCap(item.itemClass)) : null, max: null };
-    f.rarity = { enabled: true, value: rarity === 'Magic' ? 'magic' : 'nonunique' };
+    // Like EE2's exact preset: a magic item also compares with rares (the magic-only choice stays, off), except magic jewels.
+    f.rarity = { enabled: rarity !== 'Magic' || item.itemClass === 'Jewels', value: rarity === 'Magic' ? 'magic' : 'nonunique' };
     f.noFractured = !fractured;
     for (const x of stats) {
       if (x.tag === 'explicit') {
@@ -41,8 +43,8 @@ export function applyPreset(item: ParsedItem, plan: PricePlan, stats: StatFilter
       } else x.enabled = x.tag !== 'rune' && (x.tag !== 'implicit' || !fractured);
     }
   }
-  // Charms, relics and tablets: all mods count.
-  if (!isUnique && /^(Charms|Relics|Tablets)$/.test(item.itemClass)) for (const x of stats) if (!x.hidden) x.enabled = true;
+  // Charms, relics, tablets and coins: all mods count (EE2 exact preset).
+  if (!isUnique && /^(Charms|Relics|Tablets|Coins?)$/.test(item.itemClass)) for (const x of stats) if (!x.hidden) x.enabled = true;
   // Quality: charm from 10 up, flask above 20, exceptional equipment above 20 (not rares).
   const q = item.quality ?? 0;
   if (item.itemClass === 'Charms') plan.filters.quality.enabled = q >= 10;

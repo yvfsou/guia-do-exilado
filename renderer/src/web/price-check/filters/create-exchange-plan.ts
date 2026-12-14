@@ -10,7 +10,9 @@ export function createExchangePlan(item: ParsedItem, data: PriceDataService, bas
 
   // Uncut gems: the exchange market has one entry per level ("Uncut Skill Gem (Level 5)").
   // The game writes the level in the name ("Uncut Spirit Gem (Level 18)"); EE2 sends it to the exchange by that name.
-  const uncut = /^(Uncut (?:Skill|Support|Spirit) Gem)(?: \(Level (\d+)\))?$/i.exec(item.name || item.base || '');
+  // A Portuguese name the lists do not translate ("Gema de Reforço Bruta (Nível 5)") still has the class and the level.
+  const byClass = /^(Uncut (?:Skill|Support|Spirit) Gem)s?$/i.exec(item.itemClass);
+  const uncut = /^(Uncut (?:Skill|Support|Spirit) Gem)(?: \(Level (\d+)\))?$/i.exec(item.name || item.base || '') ?? (byClass && [byClass[0], byClass[1], /\((?:Level|Nível) (\d+)\)/.exec(item.name)?.[1]]);
   const uncutLvl = Number(uncut?.[2]) || Number(/(\d+)/.exec(prop('Level') ?? '')?.[1]) || 0;
   if (uncut && uncutLvl) {
     const u = data.currency(`${uncut[1]} (Level ${uncutLvl})`);

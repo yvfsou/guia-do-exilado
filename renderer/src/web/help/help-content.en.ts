@@ -40,7 +40,7 @@ export const HELP_EN: HelpSection[] = [
       { t: 'h', text: 'Open the app during a run' },
       {
         t: 'p',
-        text: 'With the game in focus, **hold** [[k:ESC]] or press [[k:Shift+Space]]. The Guide shows up on top of the game without pausing it. A quick tap on ESC still works normally in the game. Clicking back on the game hides the Guide.',
+        text: 'With the game in focus, **hold** [[hk:guideHold]] or press [[hk:openGuide]]. The Guide shows up on top of the game without pausing it. A quick tap on the hold key still works normally in the game. Both keys can be changed in **Settings → Hotkeys**. Clicking back on the game hides the Guide.',
       },
       { t: 'h', text: 'Closing and updating' },
       {
@@ -64,8 +64,9 @@ export const HELP_EN: HelpSection[] = [
       {
         t: 'keys',
         rows: [
-          { key: 'Hold ESC · Shift+Space', text: 'Opens the Guide on top of the game.' },
-          { hk: 'toggleHud', text: 'Shows or hides the HUD.' },
+          { hk: 'guideHold', text: 'Holding it opens the Guide on top of the game.' },
+          { hk: 'openGuide', text: 'Opens the Guide on top of the game.' },
+          { hk: 'toggleHud', text: 'Shows or hides the Act Tracker (campaign HUD).' },
         ],
       },
       { t: 'h', text: 'Items and prices' },
