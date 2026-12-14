@@ -12,6 +12,9 @@ const tx = await import(web + 'help/help-text.ts');
 const hk = await import(web + 'ui/hotkey-state.ts');
 const { HELP_PT } = await import(web + 'help/help-content.pt.ts');
 const { HELP_EN } = await import(web + 'help/help-content.en.ts');
+const { HOTKEY_MOMENTS, TOP_HOTKEYS, hasConflict } = await import(web + 'help/help-hotkeys.ts');
+const { FIX_FLOWS, FIX_NODES } = await import(web + 'help/help-fix.ts');
+const swap = await import(web + 'ui/hotkey-swap.ts');
 
 const root = path.resolve(import.meta.dirname, '..');
 let errors = 0;
@@ -77,6 +80,47 @@ for (const [lang, list] of [['pt', HELP_PT], ['en', HELP_EN]]) {
     }
   }
 }
+
+// Start page: every key of the config shows once, and its short name exists in both languages.
+const dict = (f) => new Set([...fs.readFileSync(path.join(root, 'renderer/src/web/i18n', f), 'utf8').matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]));
+const pt = dict('pt-BR.ts');
+const en = dict('en.ts');
+const both = (k, msg) => ok(pt.has(k) && en.has(k), `${msg}: falta ${k} em ${pt.has(k) ? 'inglês' : 'português'}`);
+const listed = HOTKEY_MOMENTS.flatMap((m) => m.keys);
+same([...listed].sort(), [...hotkeyIds].sort(), 'todos os atalhos aparecem no Início');
+ok(new Set(listed).size === listed.length, 'atalho repetido no Início');
+for (const id of TOP_HOTKEYS) ok(listed.includes(id), `mais usado ${id} fora da lista`);
+for (const id of listed) both('help.hk.' + id, 'nome do atalho');
+for (const m of HOTKEY_MOMENTS) {
+  both('help.mo.' + m.id, 'grupo de atalhos');
+  // Keys read inside an overlay swap only among themselves (hotkey-swap groups).
+  for (const id of m.keys) ok((swap.hotkeyGroup(id) !== 'global') === !!m.single, `${id}: grupo de tecla única diferente do da troca`);
+}
+ok(hasConflict('ctrl+f8', ['Ctrl+F8']), 'conflito sem diferença de maiúsculas');
+ok(!hasConflict('', ['']), 'tecla vazia nunca é conflito');
+
+// "Not working": every node is reachable, every text exists in both languages.
+const reach = new Set();
+const walk = (id) => {
+  if (reach.has(id)) return;
+  reach.add(id);
+  const n = FIX_NODES[id];
+  ok(!!n, `pergunta ${id} não existe`);
+  if (!n) return;
+  ok(!!(n.q || n.a), `${id}: sem pergunta nem resposta`);
+  for (const k of [n.q, n.a, n.go?.label, ...(n.opts ?? []).map((o) => o.label)].filter(Boolean)) both(k, id);
+  if (n.go?.route) ok(routes.has(n.go.route.slice(1).split('?')[0]), `${id}: rota ${n.go.route}`);
+  if (n.go?.flow) ok(FIX_FLOWS.some((f) => f.id === n.go.flow), `${id}: fluxo ${n.go.flow}`);
+  for (const o of n.opts ?? []) walk(o.next);
+};
+for (const f of FIX_FLOWS) {
+  both(f.title, 'título do problema');
+  ok(icons.includes(`${f.icon}:`), `ícone ${f.icon}`);
+  walk(f.start);
+}
+same([...reach].sort(), Object.keys(FIX_NODES).sort(), 'toda pergunta é alcançável');
+for (const k of ['help.fix.keyOff', 'help.fix.keyUnset', 'help.fix.keyRefused', 'help.fix.keyOk', 'help.fix.goChange', 'help.fix.goContact']) both(k, 'resposta do atalho');
+for (const s of [...HELP_PT, ...HELP_EN]) ok(!!s.short, `${s.id}: sem frase curta`);
 
 console.log(errors ? `${errors} erro(s) em ${checked} verificações` : `Ajuda OK (${checked} verificações)`);
 process.exit(errors ? 1 : 0);

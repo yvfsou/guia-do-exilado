@@ -9,9 +9,19 @@ const { ok, same, throwsNot, done } = collector('atalhos');
 const require = createRequire(import.meta.url);
 
 const ConfigToken = class ConfigService {};
+// What the field tells main: true while it waits for a key (ESC must not hide the Guide then).
+const keyCaptures = [];
 installTsHarness({
-  virtual: { '../background/config.service': { ConfigService: ConfigToken }, '../i18n/i18n': { TPipe: class {} } },
-  only: { '../background/config.service': ['ui/hotkey-field.component.ts'], '../i18n/i18n': ['ui/hotkey-field.component.ts'] },
+  virtual: {
+    '../background/config.service': { ConfigService: ConfigToken },
+    '../i18n/i18n': { TPipe: class {} },
+    '../background/bridge': { bridge: { env: { keyCapture: (on) => keyCaptures.push(on) } } },
+  },
+  only: {
+    '../background/config.service': ['ui/hotkey-field.component.ts'],
+    '../i18n/i18n': ['ui/hotkey-field.component.ts'],
+    '../background/bridge': ['ui/hotkey-field.component.ts'],
+  },
 });
 const web = '../renderer/src/web/';
 const { assignHotkey, hotkeyGroup } = await import(web + 'ui/hotkey-swap.ts');
@@ -246,7 +256,8 @@ const base = { hotkeys: { ...DEFAULT_HOTKEYS }, price: { enabled: true }, pob: {
 }
 {
   const r = run(base);
-  const want = ['F5', 'Escape', 'Shift+Space', 'Alt+H', 'F3', 'F6', 'Alt+L', 'Alt+T', 'F7', 'Alt+R', 'Alt+B', 'F8', 'Ctrl+Alt+D', 'Ctrl+D', 'Capslock'];
+  // Shift+Space is off by default (v20): the Guide opens by holding ESC.
+  const want = ['F5', 'Escape', 'Alt+H', 'F3', 'F6', 'Alt+L', 'Alt+T', 'F7', 'Alt+R', 'Alt+B', 'F8', 'Ctrl+Alt+D', 'Ctrl+D', 'Capslock'];
   same([...r.keys].sort(), [...want].sort(), 'main: atalhos padrão registrados');
   same(r.conflicts, [], 'main: padrão sem conflito');
   ok(!r.keys.some((k) => ['Q', 'E', '=', '-', 'Up', 'Down', 'Left', 'Right'].includes(k)), 'main: teclas de overlay nunca viram atalho global');
@@ -354,6 +365,25 @@ for (const sent of ['Ctrl+Alt+C', 'ctrl + c', 'CTRL+V', 'Ctrl+A']) {
   registered.get('ctrl+h').fn();
   same(shared.config.hud, { enabled: false }, 'toggleHud: desliga o HUD sem seção hud');
   same(saved.length, 1, 'toggleHud: grava');
+}
+
+// ESC over the game: main must know while a field waits, so ESC clears the key instead of hiding the Guide.
+{
+  keyCaptures.length = 0;
+  const { c, cfg } = field('runeshape', { runeshape: 'Alt+R' });
+  c.setWaiting(true);
+  c.capture(ev('Escape'));
+  same(cfg.config().hotkeys.runeshape, '', 'ESC no campo limpa a tecla');
+  c.setWaiting(false);
+  same(keyCaptures, [true, false], 'campo avisa quando espera e quando para');
+  const held = field('runeshape', { runeshape: 'Alt+R' });
+  const rep = ev('Escape');
+  rep.repeat = true;
+  held.c.capture(rep);
+  same(held.cfg.config().hotkeys.runeshape, 'Alt+R', 'ESC segurado (repetição) não limpa a tecla');
+  c.setWaiting(true);
+  c.ngOnDestroy();
+  same(keyCaptures.at(-1), false, 'sair da tela com o campo esperando libera o ESC');
 }
 
 done();

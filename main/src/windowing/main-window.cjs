@@ -31,6 +31,7 @@ function showMain() {
 function hideMain() {
   if (!shared.mainWin || shared.mainWin.isDestroyed()) return;
   shared.overGame = false;
+  shared.keyCapture = false;
   // Focus goes back first, while the Guide is still in front (Windows refuses it more often once hidden).
   gameFocus.giveBackToGame();
   shared.mainWin.setAlwaysOnTop(false);
@@ -70,9 +71,15 @@ function createMainWindow() {
     else shared.mainWin.show();
   });
   // Ignores the ESC still held since opening (and its auto-repeat).
+  // A reload or a crashed page never sends the field's blur.
+  const dropKeyCapture = () => (shared.keyCapture = false);
+  shared.mainWin.webContents.on('did-start-navigation', (e) => {
+    if (e.isMainFrame && !e.isSameDocument) dropKeyCapture();
+  });
+  shared.mainWin.webContents.on('render-process-gone', dropKeyCapture);
   shared.mainWin.webContents.on('before-input-event', (ev, input) => {
     if (input.key !== 'Escape' || input.type !== 'keyDown' || !shared.overGame) return;
-    if (shared.escHeld || input.isAutoRepeat || Date.now() - overGameAt < 400) return;
+    if (shared.escHeld || shared.keyCapture || input.isAutoRepeat || Date.now() - overGameAt < 400) return;
     ev.preventDefault();
     hideMain();
   });

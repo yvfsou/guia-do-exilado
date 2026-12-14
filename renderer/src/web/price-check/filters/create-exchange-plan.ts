@@ -6,7 +6,8 @@ import type { PriceDataService } from '../trade/price-data.service';
 export function createExchangePlan(item: ParsedItem, data: PriceDataService, base: PricePlan): PricePlan | null {
   const rarity = item.rarity;
   const prop = (label: string) => item.properties.find((p) => p.label === label)?.value;
-  const stack = /^(\d+)/.exec(prop('Stack Size') ?? '')?.[1];
+  // Like EE2: thousands separators go first ("1,234/5000"; Portuguese writes "1.234").
+  const stack = /^(\d+)/.exec((prop('Stack Size') ?? '').replace(/[^\d/]/g, ''))?.[1];
 
   // Uncut gems: the exchange market has one entry per level ("Uncut Skill Gem (Level 5)").
   // The game writes the level in the name ("Uncut Spirit Gem (Level 18)"); EE2 sends it to the exchange by that name.

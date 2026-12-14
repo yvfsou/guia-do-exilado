@@ -301,6 +301,8 @@ function runRegQuery(args) {
     return execFileSync('reg.exe', ['query', ...args], {
       encoding: 'utf8',
       timeout: 2000,
+      // The Uninstall list passes the default 1 MB on PCs with many programs (ENOBUFS = PoB2 not found).
+      maxBuffer: 16 * 1024 * 1024,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'ignore'],
     });

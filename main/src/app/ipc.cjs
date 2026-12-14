@@ -125,6 +125,9 @@ function registerAppIpc() {
   ipcMain.handle('state:set', (_e, data) => {
     return shared.stateStore.write(data);
   });
+  ipcMain.on('env:key-capture', (e, on) => {
+    if (e.sender === shared.mainWin?.webContents) shared.keyCapture = on === true;
+  });
   ipcMain.handle('clipboard:write', async (_e, text) => {
     await clipboard.writeText(String(text ?? ''));
     return true;

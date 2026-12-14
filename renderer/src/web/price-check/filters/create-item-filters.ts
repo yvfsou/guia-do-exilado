@@ -90,7 +90,8 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
     plan.fixedLabel = `${plan.categoryLabel}`;
   }
   if (isWaystone && tier) {
-    plan.filters.tier = { enabled: true, min: tier, max: tier };
+    // Like EE2: this tier or higher.
+    plan.filters.tier = { enabled: true, min: tier, max: null };
     plan.filters.byBase = false;
     plan.filters.mirrored = 'any';
     plan.filters.sanctified = 'any';
@@ -108,8 +109,13 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
   if (isUnique) plan.fixedLabel = plan.baseType ?? '';
   if (!plan.canToggleBase && !plan.fixedLabel) plan.fixedLabel = plan.baseType ?? plan.categoryLabel;
   // One "Corrupted" choice; set to yes it searches the item's own kind (twice or once, like EE2).
-  plan.filters.corrupted = 'any';
+  // Like EE2 (waystones aside): a clean item only compares with clean ones; mirrored and sanctified copies stay out of rare, magic and normal.
+  plan.filters.corrupted = !isWaystone && !item.corrupted && !item.sanctified ? 'no' : 'any';
   plan.filters.twiceCorrupted = item.twiceCorrupted ? 'yes' : 'any';
+  if (/^(Normal|Magic|Rare)$/.test(rarity) && !isWaystone) {
+    plan.filters.mirrored = item.mirrored ? 'any' : 'no';
+    plan.filters.sanctified = item.sanctified ? 'any' : 'no';
+  }
 
   // No category of its own in the app, but the site sells this base: searches by type (covers any item in the game).
   const typeName = knownType(item, data);

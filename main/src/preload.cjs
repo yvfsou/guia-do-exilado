@@ -27,7 +27,7 @@ contextBridge.exposeInMainWorld('exilado', {
     candidates: () => ipcRenderer.invoke('log:candidates'),
     pick: () => ipcRenderer.invoke('log:pick'),
   },
-  env: { onUpdate: on('env:update') },
+  env: { onUpdate: on('env:update'), keyCapture: (on) => ipcRenderer.send('env:key-capture', !!on) },
   clipboard: { write: (text) => ipcRenderer.invoke('clipboard:write', text) },
   files: {
     saveExport: (fileName, content) => ipcRenderer.invoke('export:save', { fileName, content }),

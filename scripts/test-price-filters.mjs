@@ -370,13 +370,13 @@ if (!trade) {
       }
     });
 
-    test('pedra-guia: propriedades do mapa (raridade e raridade de monstros ligadas), mods ocultos', () => {
+    test('pedra-guia: propriedades do mapa todas desligadas (EE2), mods ocultos', () => {
       const p = plan('itens-pt#2');
       assert.equal(p.isWaystone, true);
       assert.deepEqual(p.stats.filter((s) => s.kind === 'map').map((s) => [s.propKey, s.value, s.enabled]), [
-        ['map_iir', 15, true],
+        ['map_iir', 15, false],
         ['map_packsize', 16, false],
-        ['map_rare_monsters', 36, true],
+        ['map_rare_monsters', 36, false],
         ['map_magic_monsters', 13, false],
         ['map_bonus', 75, false],
       ]);
@@ -385,15 +385,16 @@ if (!trade) {
     });
 
     // The game text has the tier only in the base ("Waystone (Tier 16)").
-    test('pedra-guia T16: filtro de tier ligado em 16', () => {
+    test('pedra-guia T16: tier 16 ou maior (EE2)', () => {
       const p = plan('itens-pt#2');
-      assert.deepEqual(p.filters.tier, { enabled: true, min: 16, max: 16 });
+      assert.deepEqual(p.filters.tier, { enabled: true, min: 16, max: null });
       assert.equal(p.title, 'Waystone (Tier 16)');
     });
 
-    test('botas (português): pseudo de resistência e movimento ligados; mods somados ocultos', () => {
+    test('botas (português): pseudo de resistência e movimento e as duas defesas (EE2) ligados; mods somados ocultos', () => {
       const p = plan('itens-pt#1');
-      const on = p.stats.filter((s) => s.enabled).map((s) => [s.tradeId, s.value]);
+      assert.deepEqual(p.stats.filter((s) => s.kind === 'prop' && s.enabled).map((s) => s.propKey), ['ar', 'ev']);
+      const on = p.stats.filter((s) => s.enabled && s.kind !== 'prop').map((s) => [s.tradeId, s.value]);
       assert.deepEqual(on, [
         ['pseudo.pseudo_total_elemental_resistance', 38],
         ['pseudo.pseudo_increased_movement_speed', 35],

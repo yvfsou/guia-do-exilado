@@ -137,9 +137,25 @@ test('duas vezes corrompido com santificado: não manda twice_corrupted (EE2)', 
   assert.deepEqual(buildSearchQuery(p, 'online').query.filters.misc_filters.filters.twice_corrupted, { option: 'true' });
 });
 
+test('estados padrão como o EE2: item limpo exclui, item corrompido/espelhado/santificado não exclui o próprio tipo', () => {
+  const states = (patch) => buildPlan({ ...ring, ...patch }, EMPTY_DATA, 10).filters;
+  const pick = (f) => [f.corrupted, f.mirrored, f.sanctified];
+  assert.deepEqual(pick(states({})), ['no', 'no', 'no']);
+  assert.deepEqual(pick(states({ corrupted: true })), ['any', 'no', 'no']);
+  assert.deepEqual(pick(states({ mirrored: true })), ['no', 'any', 'no']);
+  assert.deepEqual(pick(states({ sanctified: true, corrupted: true })), ['any', 'no', 'any']);
+  assert.deepEqual(pick(states({ sanctified: true })), ['any', 'no', 'any'], 'santificado não manda "não corrompido" (EE2)');
+  const p = basePlan();
+  Object.assign(p.filters, { corrupted: 'no', mirrored: 'any', sanctified: 'yes' });
+  assert.deepEqual(buildSearchQuery(p, 'online').query.filters.misc_filters.filters, { sanctified: { option: 'true' } }, 'santificado tira o "não corrompido"');
+});
+
 test('corrompido, duas vezes, espelhado, santificado, sem fraturado', () => {
   const p = basePlan();
   const misc = () => buildSearchQuery(p, 'online').query.filters.misc_filters?.filters;
+  // Clean rare ring, like EE2: no corrupted, mirrored or sanctified copies.
+  assert.deepEqual(misc(), { corrupted: { option: 'false' }, mirrored: { option: 'false' }, sanctified: { option: 'false' } });
+  Object.assign(p.filters, { corrupted: 'any', mirrored: 'any', sanctified: 'any' });
   assert.equal(misc(), undefined);
   Object.assign(p.filters, { corrupted: 'yes', twiceCorrupted: 'yes' });
   assert.deepEqual(misc(), { corrupted: { option: 'true' }, twice_corrupted: { option: 'true' } });
@@ -458,6 +474,19 @@ test('preço convertido: abaixo de 0,8 div vai para a moeda escolhida; acima, pa
 
 if (trade) {
   const data = await makePriceData(trade.en);
+  test('pilha com separador de milhar (EE2): 1,234 e 1.234 viram 1234', () => {
+    const f = fixtures.find((x) => /Stack Size: 134\/10/.test(x.text));
+    for (const n of ['1,234', '1.234']) {
+      const plan = buildPlan(parseItem(f.text.replace('Stack Size: 134/10', `Stack Size: ${n}/10`)), data, 10);
+      assert.equal(plan.bulk?.stack, 1234, n);
+    }
+  });
+  test('espaço de patuá buscado no valor exato (EE2), mesmo na busca ampla', () => {
+    const plan = buildPlan(parseItem(byName('items/headhunter.txt')), data, 10);
+    const slot = plan.stats.find((x) => /charm slot/i.test(x.text));
+    assert.ok(slot, 'Headhunter tem o espaço de patuá');
+    assert.equal(slot.min, slot.value);
+  });
   test('armadilha (Traps): categoria weapon.trap e troca base/categoria', () => {
     const plan = buildPlan(parseItem(byName('items/snare-trap-cannot-use.txt')), data, 10);
     assert.deepEqual([plan.category, plan.canToggleBase, plan.filters.byBase, plan.baseType], ['weapon.trap', true, false, 'Snare Trap']);

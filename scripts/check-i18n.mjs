@@ -23,7 +23,7 @@ for (const k of en.keys()) if (!pt.has(k)) fail(`chave só em inglês: ${k}`);
 const params = (v) => [...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 for (const [k, v] of pt) if (en.has(k) && params(v) !== params(en.get(k))) fail(`parâmetros diferentes em ${k}: ${params(v)} x ${params(en.get(k))}`);
 const accent = /[ãõçáéíóúâêôà]/i;
-const loan = new Set(['app.name', 'set.hk.admin']);
+const loan = new Set(['app.name']);
 for (const [k, v] of en) if (!loan.has(k) && accent.test(v)) fail(`texto com cara de português no inglês: ${k} = ${v.slice(0, 60)}`);
 const termsSrc = fs.readFileSync(path.join(root, 'renderer/src/web/background/game-terms.ts'), 'utf8');
 const termKeys = new Set([...termsSrc.matchAll(/^\s*'?([A-Za-z0-9_.]+)'?:\s*\{\s*en:/gm)].map((m) => m[1]));

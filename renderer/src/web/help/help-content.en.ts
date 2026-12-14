@@ -3,9 +3,9 @@ import type { HelpSection } from './help-types';
 export const HELP_EN: HelpSection[] = [
   {
     id: 'inicio',
-    group: 'start',
     icon: 'compass',
     title: 'Getting started',
+    short: 'Connect the app to the game.',
     intro: 'Guia do Exilado is a companion tool for Path of Exile 2. Here, you will learn how to use everything it offers.',
     blocks: [
       { t: 'h', text: 'Connect to the game' },
@@ -40,7 +40,7 @@ export const HELP_EN: HelpSection[] = [
       { t: 'h', text: 'Open the app during a run' },
       {
         t: 'p',
-        text: 'With the game in focus, **hold** [[hk:guideHold]] or press [[hk:openGuide]]. The Guide shows up on top of the game without pausing it. A quick tap on the hold key still works normally in the game. Both keys can be changed in **Settings → Hotkeys**. Clicking back on the game hides the Guide.',
+        text: 'With the game in focus, **hold** [[hk:guideHold]]. The Guide shows up on top of the game without pausing it. A quick tap on the key still works normally in the game. If you prefer a key you just press, pick one in **Open the Guide**, under **Help → Start**. Clicking back on the game hides the Guide.',
       },
       { t: 'h', text: 'Closing and updating' },
       {
@@ -54,62 +54,10 @@ export const HELP_EN: HelpSection[] = [
     ],
   },
   {
-    id: 'atalhos',
-    group: 'start',
-    icon: 'keyboard',
-    title: 'Quick hotkeys',
-    intro: 'Every Guia do Exilado key, as it is set right now. The hotkeys only work with the game open on screen; outside of it, your keys work as usual.',
-    blocks: [
-      { t: 'h', text: 'General' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'guideHold', text: 'Holding it opens the Guide on top of the game.' },
-          { hk: 'openGuide', text: 'Opens the Guide on top of the game.' },
-          { hk: 'toggleHud', text: 'Shows or hides the Act Tracker (campaign HUD).' },
-        ],
-      },
-      { t: 'h', text: 'Items and prices' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'omnikey', text: 'Shows information about the item, Waystone, gems or emotions.' },
-          { hk: 'priceCheck', text: 'Checks the price (closes when the mouse moves away).' },
-          { hk: 'priceLocked', text: 'Checks the price (stays on screen).' },
-          { hk: 'pobCompare', text: 'Shows whether the item improves your build.' },
-          { hk: 'stashPrices', text: 'Shows stash prices (hold).' },
-          { hk: 'runeshape', text: 'Shows the rune rewards.' },
-        ],
-      },
-      { t: 'h', text: 'Campaign and maps' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'regexMenu', text: 'Opens the quick search menu.' },
-          { hk: 'zoneLayouts', text: 'Shows the area layouts.' },
-          { hk: 'passiveTree', text: 'Shows the build tree on top of the game.' },
-          { hk: 'next', text: 'Moves to the next campaign step.' },
-          { hk: 'prev', text: 'Goes back to the previous campaign step.' },
-          { hk: 'pause', text: 'Pauses or resumes the timer.' },
-        ],
-      },
-      { t: 'h', text: 'Chat' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'macroMenu', text: 'Opens the macro menu.' },
-          { hk: 'hideout', text: 'Goes to your hideout.' },
-        ],
-      },
-      { t: 'tip', text: '**Tip:** to change or turn off a key, go to **Settings → Hotkeys**.' },
-      { t: 'goto', label: 'Customize hotkeys', route: '/configuracoes?s=hotkeys' },
-    ],
-  },
-  {
     id: 'campanha',
-    group: 'tabs',
     icon: 'map',
     title: 'Campaign',
+    short: 'The acts step by step.',
     intro: 'The Campaign tab follows the run through the acts. The guide moves forward on its own by reading the game log: nothing needs to be checked off.',
     blocks: [
       { t: 'h', text: 'Progress' },
@@ -158,9 +106,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'regex',
-    group: 'tabs',
     icon: 'search',
     title: 'Regex',
+    short: 'Build, copy, paste in the game.',
     intro: 'The Regex tool makes it easy to search for gear and modifiers inside the game. It is especially useful during the campaign, when you need to find better weapons, gear with resistances or boots with movement speed at vendors.',
     blocks: [
       {
@@ -210,9 +158,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'mapas',
-    group: 'tabs',
     icon: 'target',
     title: 'Maps',
+    short: 'Which maps are worth it.',
     intro: 'The Maps tool helps you decide which Waystones are worth running and which ones are better to skip, based on your build. It is inside the Regex tab.',
     blocks: [
       {
@@ -249,9 +197,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'filtro',
-    group: 'tabs',
     icon: 'layers',
     title: 'Loot filter',
+    short: 'Hide what you do not want.',
     intro: 'The Filter tool lets you adjust the loot filter you already use, such as NeverSink or one made on FilterBlade. You can hide what does not matter and give more highlight to what matters for your build.',
     blocks: [
       {
@@ -289,9 +237,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'upgrader',
-    group: 'tabs',
     icon: 'swords',
     title: 'Upgrader',
+    short: 'Is the item better than yours?',
     intro: 'The Upgrader shows whether an item is better for your build before you buy or equip it. It is great for not spending currency on something that would end up making your character weaker.',
     blocks: [
       {
@@ -327,9 +275,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'preco',
-    group: 'game',
     icon: 'diamond',
     title: 'Price check',
+    short: 'What the item is worth.',
     intro: 'The price check shows how much an item is worth without you having to leave the game. It looks up the official trade site and brings the listings closest to your item.',
     blocks: [
       {
@@ -372,9 +320,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'paineis',
-    group: 'game',
     icon: 'window',
     title: 'In-game panels',
+    short: 'Info on top of the game.',
     intro: 'The panels show up on top of the game when you press a key. They give you information right away, without opening websites or leaving your run.',
     blocks: [
       { t: 'h', text: 'Item information' },
@@ -418,9 +366,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'economia',
-    group: 'tabs',
     icon: 'coins',
     title: 'Economy',
+    short: 'League prices.',
     intro: 'The Economy tab shows poe.ninja prices inside the app, split by category. It is useful to know what is worth selling and to follow the league market.',
     blocks: [
       {
@@ -438,9 +386,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'guias',
-    group: 'tabs',
     icon: 'book',
     title: 'Guides and Builds',
+    short: 'Guides, builds and your build.',
     intro: 'In the Guides tab you find short texts to read inside the app, in the Builds tab, a library of builds from content creators, and in the My build tab, your build.',
     blocks: [
       { t: 'h', text: 'Guides' },
@@ -468,9 +416,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'ferramentas',
-    group: 'tabs',
     icon: 'sliders',
     title: 'Tools',
+    short: 'Small everyday tools.',
     intro: 'The Tools tab brings together smaller features that help with everyday play. Each one has its own item in the side menu.',
     blocks: [
       { t: 'h', text: 'Macros' },
@@ -503,9 +451,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'configuracoes',
-    group: 'more',
     icon: 'gear',
     title: 'Settings',
+    short: 'Where each option is.',
     intro: 'Settings are under the gear button at the top of the window. If you do not know where an option is, use the search at the top of the menu.',
     blocks: [
       {
@@ -513,7 +461,6 @@ export const HELP_EN: HelpSection[] = [
         items: [
           '**General & interface**: languages, window size, opening with ESC and the options for each in-game panel.',
           '**Integrations**: character, game and Path of Building 2.',
-          '**Hotkeys**: every key. The app warns you when another program already uses the same key.',
           '**Campaign**: how the guide and the timer work.',
           '**Regex and maps**: quick menu options and the active map profile.',
           '**Price check**: price check options and your trade account.',
@@ -530,9 +477,9 @@ export const HELP_EN: HelpSection[] = [
   },
   {
     id: 'problemas',
-    group: 'more',
     icon: 'info',
     title: 'Common problems',
+    short: 'Common problems.',
     intro: 'If something is not working, check the most common situations below and how to fix each one.',
     blocks: [
       {
@@ -540,7 +487,7 @@ export const HELP_EN: HelpSection[] = [
         items: [
           {
             q: 'The hotkeys do nothing',
-            a: 'The hotkeys only work with the game open on screen. If a red **!** shows at the top of the app, the game is running as administrator: open the game normally or open the Guide as administrator too. If another program uses the same key, change it in **Settings → Hotkeys**.',
+            a: 'The hotkeys only work with the game open on screen. If a red **!** shows at the top of the app, the game is running as administrator: open the game normally or open the Guide as administrator too. If another program uses the same key, change it in **Help → Start**.',
           },
           { q: 'The panels do not show on top of the game', a: 'Set the game to **windowed** or **borderless fullscreen**. In regular fullscreen, Windows does not let anything show on top.' },
           {
@@ -563,17 +510,6 @@ export const HELP_EN: HelpSection[] = [
           },
         ],
       },
-      { t: 'h', text: 'Safety' },
-      {
-        t: 'p',
-        text: 'Guia do Exilado follows the GGG rules for third-party tools. Each key does at most one action in the game, and the app does not read the screen or the game memory.',
-      },
-      { t: 'h', text: 'Support' },
-      {
-        t: 'p',
-        text: 'Questions, bugs and suggestions are handled on Discord. For a bug, send the debug.log file along with it, found in %APPDATA%\\guia-do-exilado.',
-      },
-      { t: 'support' },
     ],
   },
 ];

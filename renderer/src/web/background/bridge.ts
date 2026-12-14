@@ -47,7 +47,7 @@ function browserFallback(): ExiladoBridge {
       candidates: async () => [],
       pick: async () => null,
     },
-    env: { onUpdate: noop },
+    env: { onUpdate: noop, keyCapture: () => undefined },
     clipboard: { write: async (t) => (await navigator.clipboard?.writeText(t), true) },
     files: {
       saveExport: async (name) => name,

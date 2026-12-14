@@ -333,8 +333,10 @@ export class PriceService {
     this.queryId.set(r.data.id);
     const rows: BulkRow[] = [];
     for (const raw of r.data.result as ExchangeResult[]) {
-      const offer = raw.listing.offers?.[0];
-      if (!offer || !offer.item.amount) continue;
+      // Like EE2: a listing with several offers may price another pair.
+      if (raw.listing.offers?.length !== 1) continue;
+      const offer = raw.listing.offers[0];
+      if (!offer.item.amount) continue;
       const cur = this.data.currency(offer.exchange.currency);
       const rate = offer.exchange.amount / offer.item.amount;
       rows.push({

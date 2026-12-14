@@ -120,6 +120,37 @@
   }
 }
 
+// Loud on purpose: people kept missing the Help.
+.tool.help-btn {
+  width: auto;
+  padding: 0 14px;
+  border: 2px solid var(--edge);
+  background: rgba(232, 211, 106, 0.12);
+  color: var(--edge);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 0 10px rgba(232, 211, 106, 0.4);
+  animation: help-glow 2.4s ease-in-out infinite;
+  &:hover,
+  &.active {
+    border-color: var(--edge);
+    background: rgba(232, 211, 106, 0.24);
+    color: #fff3b8;
+  }
+}
+@keyframes help-glow {
+  50% {
+    box-shadow: 0 0 18px rgba(232, 211, 106, 0.75);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool.help-btn {
+    animation: none;
+  }
+}
+
 // 9 tabs + the warning button: more compact below ~1480px so everything fits
 @media (max-width: 1480px) {
   .topbar {

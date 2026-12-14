@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -45,6 +45,8 @@ export class PobBuildsComponent implements OnInit {
   protected readonly editingName = signal('');
   protected readonly incoming = signal<{ raw: string; at: number } | null>(null);
   protected readonly followFailed = signal(false);
+  // Build picked while following one from a site: Minha build changes too, so it asks first.
+  protected readonly swapAsk = signal<{ id: string; name: string; back: boolean } | null>(null);
 
   constructor() {
     inject(ActivatedRoute)
@@ -55,6 +57,11 @@ export class PobBuildsComponent implements OnInit {
       });
     effect(() => {
       if (this.pob.pendingTradeItem()) this.view.set('upgrade');
+    });
+    // The followed build changed some other way: the question no longer matches it.
+    effect(() => {
+      this.follow.build();
+      untracked(() => this.swapAsk.set(null));
     });
   }
 
@@ -145,8 +152,14 @@ export class PobBuildsComponent implements OnInit {
   }
 
   // A build picked here is the followed build too (Minha build tab).
-  protected async useProfile(id: string): Promise<void> {
+  protected async useProfile(id: string, confirmed = false): Promise<void> {
     if (this.pob.activeProfile()?.id === id) return;
+    const b = this.follow.build();
+    if (!confirmed && b && b.source.kind !== 'pob' && b.pob?.profileId !== id && b.stages.length > 1) {
+      this.swapAsk.set({ id, name: this.pob.profiles().find((p) => p.id === id)?.name ?? '', back: !!b.pob });
+      return;
+    }
+    this.swapAsk.set(null);
     this.followFailed.set(false);
     const r = await this.follow.followProfile(id);
     if (!r.ok) this.followFailed.set(true);

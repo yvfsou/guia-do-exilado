@@ -171,7 +171,7 @@ function startPriceCheck(locked) {
     );
   } else {
     priceState.copyId = -1;
-    copyItemForPrice(accel || '');
+    copyItemForPrice(accel || '', (r) => dlog('preço: cópia enviada', { segurando: r.held, soltouCedo: r.early }));
   }
   if (pricePoll) clearInterval(pricePoll);
   pricePoll = setInterval(() => {

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { bridge } from '../background/bridge';
+import { ConfigService } from '../background/config.service';
 import { PobService } from '../background/pob.service';
 import { HudSyncService } from '../leveling/hud-sync.service';
 import { FollowService } from '../builds/follow/follow.service';
@@ -43,7 +44,7 @@ export class ShellComponent {
   });
 
   protected openProblem(): void {
-    void this.router.navigateByUrl('/configuracoes?s=hotkeys');
+    void this.router.navigateByUrl('/ajuda?tab=inicio');
   }
   // Injected here so alarms keep counting and ringing without opening the tab.
   private readonly tools = inject(ToolsService);
@@ -65,6 +66,13 @@ export class ShellComponent {
   ];
 
   constructor() {
+    // First run: the Help start page opens with the welcome.
+    const cfg = inject(ConfigService);
+    const welcome = effect(() => {
+      if (!cfg.loaded()) return;
+      if (!cfg.config().ui.welcomed) void this.router.navigateByUrl('/ajuda?tab=inicio');
+      welcome.destroy();
+    });
     inject(HudSyncService).init();
     inject(FollowService).init();
     this.lootfilterNotice.init();

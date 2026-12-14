@@ -3,9 +3,9 @@ import type { HelpSection } from './help-types';
 export const HELP_PT: HelpSection[] = [
   {
     id: 'inicio',
-    group: 'start',
     icon: 'compass',
     title: 'Primeiros passos',
+    short: 'Ligar o app ao jogo.',
     intro: 'O Guia do Exilado é uma ferramenta auxiliar para Path of Exile 2. Aqui, vamos aprender como utilizar tudo o que ele oferece.',
     blocks: [
       { t: 'h', text: 'Conectar ao jogo' },
@@ -40,7 +40,7 @@ export const HELP_PT: HelpSection[] = [
       { t: 'h', text: 'Abrir o app durante a partida' },
       {
         t: 'p',
-        text: 'Com o jogo em primeiro plano, **segure** [[hk:guideHold]] ou aperte [[hk:openGuide]]. O Guia aparece por cima do jogo, sem pausar. Um toque rápido na tecla de segurar continua funcionando normalmente no jogo. As duas teclas podem ser trocadas em **Configurações → Atalhos**. Ao clicar de volta no jogo, o Guia some.',
+        text: 'Com o jogo em primeiro plano, **segure** [[hk:guideHold]]. O Guia aparece por cima do jogo, sem pausar. Um toque rápido na tecla continua funcionando normalmente no jogo. Se preferir uma tecla para só apertar, escolha uma em **Abrir o Guia**, na **Ajuda → Início**. Ao clicar de volta no jogo, o Guia some.',
       },
       { t: 'h', text: 'Fechar e atualizar' },
       {
@@ -54,62 +54,10 @@ export const HELP_PT: HelpSection[] = [
     ],
   },
   {
-    id: 'atalhos',
-    group: 'start',
-    icon: 'keyboard',
-    title: 'Atalhos rápidos',
-    intro: 'Todas as teclas do Guia do Exilado, do jeito que estão configuradas agora. Os atalhos só funcionam com o jogo aberto na tela; fora dele, as teclas continuam normais.',
-    blocks: [
-      { t: 'h', text: 'Geral' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'guideHold', text: 'Segurar abre o Guia por cima do jogo.' },
-          { hk: 'openGuide', text: 'Abre o Guia por cima do jogo.' },
-          { hk: 'toggleHud', text: 'Mostra ou esconde o Act Tracker (HUD da campanha).' },
-        ],
-      },
-      { t: 'h', text: 'Itens e preço' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'omnikey', text: 'Mostra as informações do item, do Waystone, das gemas ou das emoções.' },
-          { hk: 'priceCheck', text: 'Checa o preço (fecha ao afastar o mouse).' },
-          { hk: 'priceLocked', text: 'Checa o preço (fica na tela).' },
-          { hk: 'pobCompare', text: 'Mostra se o item melhora a sua build.' },
-          { hk: 'stashPrices', text: 'Mostra os preços no baú (segurar).' },
-          { hk: 'runeshape', text: 'Mostra as recompensas das runas.' },
-        ],
-      },
-      { t: 'h', text: 'Campanha e mapas' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'regexMenu', text: 'Abre o menu rápido de buscas.' },
-          { hk: 'zoneLayouts', text: 'Mostra os layouts da área.' },
-          { hk: 'passiveTree', text: 'Mostra a árvore da build por cima do jogo.' },
-          { hk: 'next', text: 'Avança para a próxima etapa da campanha.' },
-          { hk: 'prev', text: 'Volta para a etapa anterior da campanha.' },
-          { hk: 'pause', text: 'Pausa ou retoma o cronômetro.' },
-        ],
-      },
-      { t: 'h', text: 'Chat' },
-      {
-        t: 'keys',
-        rows: [
-          { hk: 'macroMenu', text: 'Abre o menu de macros.' },
-          { hk: 'hideout', text: 'Vai para o hideout.' },
-        ],
-      },
-      { t: 'tip', text: '**Dica:** para trocar ou desligar uma tecla, vá em **Configurações → Atalhos**.' },
-      { t: 'goto', label: 'Personalizar atalhos', route: '/configuracoes?s=hotkeys' },
-    ],
-  },
-  {
     id: 'campanha',
-    group: 'tabs',
     icon: 'map',
     title: 'Campanha',
+    short: 'Os atos passo a passo.',
     intro: 'A aba Campanha acompanha sua progressão pelos atos. O guia avança sozinho lendo o log do jogo: não é preciso clicar em nada.',
     blocks: [
       { t: 'h', text: 'Progressão' },
@@ -158,9 +106,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'regex',
-    group: 'tabs',
     icon: 'search',
     title: 'Regex',
+    short: 'Monte, copie e cole no jogo.',
     intro: 'A ferramenta de Regex facilita a busca por equipamentos e modificadores dentro do jogo. É especialmente útil durante a campanha, quando você precisa procurar armas melhores, equipamentos com resistências ou botas com velocidade de movimento nos vendedores.',
     blocks: [
       {
@@ -210,9 +158,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'mapas',
-    group: 'tabs',
     icon: 'target',
     title: 'Mapas',
+    short: 'Quais mapas valem a pena.',
     intro: 'A ferramenta de Mapas ajuda você a decidir quais Waystones vale a pena fazer e quais é melhor evitar, de acordo com a sua build. Ela fica dentro da aba Regex.',
     blocks: [
       {
@@ -249,9 +197,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'filtro',
-    group: 'tabs',
     icon: 'layers',
     title: 'Filtro de itens',
+    short: 'Esconda o que não interessa.',
     intro: 'A ferramenta de Filtro permite ajustar o filtro de itens que você já usa, como o NeverSink ou um feito no FilterBlade. Você pode esconder o que não interessa e dar mais destaque ao que importa para a sua build.',
     blocks: [
       {
@@ -289,9 +237,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'upgrader',
-    group: 'tabs',
     icon: 'swords',
     title: 'Upgrader',
+    short: 'O item é melhor que o seu?',
     intro: 'O Upgrader mostra se um item é melhor para a sua build antes de você comprar ou equipar. É ideal para não gastar moedas em algo que, no fim, deixaria o personagem mais fraco.',
     blocks: [
       {
@@ -327,9 +275,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'preco',
-    group: 'game',
     icon: 'diamond',
     title: 'Checagem de preço',
+    short: 'Quanto vale o item.',
     intro: 'A checagem de preço mostra quanto vale um item sem você precisar sair do jogo. Ela consulta o site de trade oficial e traz os anúncios mais parecidos com o seu item.',
     blocks: [
       {
@@ -372,9 +320,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'paineis',
-    group: 'game',
     icon: 'window',
     title: 'Painéis no jogo',
+    short: 'Informações por cima do jogo.',
     intro: 'Os painéis aparecem por cima do jogo quando você aperta uma tecla. Eles trazem informações na hora, sem você precisar abrir sites ou sair da partida.',
     blocks: [
       { t: 'h', text: 'Informações do item' },
@@ -418,9 +366,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'economia',
-    group: 'tabs',
     icon: 'coins',
     title: 'Economia',
+    short: 'Preços da liga.',
     intro: 'A aba Economia mostra os preços do poe.ninja dentro do app, separados por categoria. É útil para saber o que vale a pena vender e acompanhar o mercado da liga.',
     blocks: [
       {
@@ -438,9 +386,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'guias',
-    group: 'tabs',
     icon: 'book',
     title: 'Guias e Builds',
+    short: 'Guias, builds e a sua build.',
     intro: 'Na aba Guias você encontra textos curtos para ler dentro do app, na aba Builds, uma biblioteca de builds de criadores de conteúdo, e na aba Minha build, a sua build.',
     blocks: [
       { t: 'h', text: 'Guias' },
@@ -468,9 +416,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'ferramentas',
-    group: 'tabs',
     icon: 'sliders',
     title: 'Ferramentas',
+    short: 'Funções menores do dia a dia.',
     intro: 'A aba Ferramentas reúne funções menores que ajudam no dia a dia do jogo. Cada uma fica em um item do menu lateral.',
     blocks: [
       { t: 'h', text: 'Macros' },
@@ -503,9 +451,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'configuracoes',
-    group: 'more',
     icon: 'gear',
     title: 'Configurações',
+    short: 'Onde fica cada opção.',
     intro: 'As Configurações ficam no botão de engrenagem, no topo da janela. Se não souber onde está uma opção, use a pesquisa no topo do menu.',
     blocks: [
       {
@@ -513,7 +461,6 @@ export const HELP_PT: HelpSection[] = [
         items: [
           '**Geral e interface**: idiomas, tamanho da janela, abrir com ESC e as opções de cada painel do jogo.',
           '**Integrações**: personagem, jogo e Path of Building 2.',
-          '**Atalhos**: todas as teclas. O app avisa quando outro programa já usa a mesma tecla.',
           '**Campanha**: como o guia e o cronômetro funcionam.',
           '**Regex e mapas**: opções do menu rápido e o perfil de mapas ativo.',
           '**Preço**: opções da checagem de preço e a sua conta do trade.',
@@ -530,9 +477,9 @@ export const HELP_PT: HelpSection[] = [
   },
   {
     id: 'problemas',
-    group: 'more',
     icon: 'info',
     title: 'Problemas comuns',
+    short: 'Problemas comuns.',
     intro: 'Se alguma coisa não estiver funcionando, veja abaixo as situações mais comuns e como resolver cada uma.',
     blocks: [
       {
@@ -540,7 +487,7 @@ export const HELP_PT: HelpSection[] = [
         items: [
           {
             q: 'Os atalhos não fazem nada',
-            a: 'Os atalhos só funcionam com o jogo aberto na tela. Se aparecer um **!** vermelho no topo do app, o jogo está aberto como administrador: abra o jogo normalmente ou abra o Guia também como administrador. Se outro programa usa a mesma tecla, troque-a em **Configurações → Atalhos**.',
+            a: 'Os atalhos só funcionam com o jogo aberto na tela. Se aparecer um **!** vermelho no topo do app, o jogo está aberto como administrador: abra o jogo normalmente ou abra o Guia também como administrador. Se outro programa usa a mesma tecla, troque-a em **Ajuda → Início**.',
           },
           { q: 'Os painéis não aparecem por cima do jogo', a: 'Deixe o jogo em **janela** ou **tela cheia sem bordas**. Em tela cheia comum, o Windows não deixa nada aparecer por cima.' },
           {
@@ -563,17 +510,6 @@ export const HELP_PT: HelpSection[] = [
           },
         ],
       },
-      { t: 'h', text: 'Segurança' },
-      {
-        t: 'p',
-        text: 'O Guia do Exilado segue as regras da GGG para ferramentas de terceiros. Cada tecla faz no máximo uma ação no jogo, e o app não lê a tela nem a memória do jogo.',
-      },
-      { t: 'h', text: 'Suporte' },
-      {
-        t: 'p',
-        text: 'Dúvidas, bugs e sugestões são atendidos pelo Discord. Se for um bug, envie junto o arquivo debug.log, que fica em %APPDATA%\\guia-do-exilado.',
-      },
-      { t: 'support' },
     ],
   },
 ];

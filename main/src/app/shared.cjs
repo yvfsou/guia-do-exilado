@@ -59,5 +59,7 @@ module.exports = {
   onGameGone: [],
   gameMissing: false,
   escHeld: false,
+  // A hotkey field of the main window waits for a key: ESC clears it instead of hiding the Guide.
+  keyCapture: false,
   quitting: false,
 };

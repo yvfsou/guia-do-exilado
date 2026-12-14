@@ -1,0 +1,196 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sec {
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-title);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--title);
+}
+.sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-sm);
+}
+// Small card: name and key stacked, no extra height.
+.tcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  text-align: center;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  .what {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--title);
+  }
+  &.off {
+    opacity: 0.6;
+  }
+}
+
+.btn {
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  &:hover {
+    border-color: var(--copper-dim);
+  }
+  &.confirm {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+}
+
+.all {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+// Below the fixed Help header (one line, ~55px).
+.moments {
+  position: sticky;
+  top: 72px;
+  display: grid;
+  gap: 4px;
+  button {
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: pointer;
+    &:hover {
+      color: var(--title);
+    }
+    &.on {
+      border-color: var(--line-2);
+      background: var(--panel);
+      color: var(--title);
+    }
+  }
+}
+
+.group {
+  margin-bottom: var(--space-lg);
+  scroll-margin-top: 72px;
+  h3 {
+    margin: 0 0 var(--space-sm);
+    font-family: var(--font-title);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--copper-2);
+    small {
+      margin-left: 8px;
+      font-family: var(--font-body);
+      font-size: var(--fs-xs);
+      font-weight: 400;
+      color: var(--muted);
+    }
+  }
+}
+
+// Two rows side by side; inside each, the same columns so every key lines up.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px var(--space-sm);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 24px;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius);
+  background: var(--panel);
+  scroll-margin: 80px;
+  &.changed {
+    border-left-color: var(--copper);
+  }
+  &.off .name > span {
+    color: var(--muted);
+  }
+}
+.name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+.tag {
+  padding: 1px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.warn {
+  font-size: var(--fs-xs);
+  color: var(--danger);
+}
+.reset {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  visibility: hidden;
+  .changed & {
+    visibility: visible;
+  }
+  &:hover {
+    color: var(--copper-2);
+  }
+}
+
+// One column only when the list itself gets narrow (the window size alone says little with the interface scale).
+.groups {
+  container-type: inline-size;
+}
+@container (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .all {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .moments {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

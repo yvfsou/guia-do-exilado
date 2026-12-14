@@ -1,62 +1,11 @@
 <header class="set-head">
   <h2>{{ 'set.nav.hotkeys' | t }}</h2>
-  <p>{{ 'set.hotkeys.sub' | t }}</p>
 </header>
 
-@if (log.env().gameElevated) {
-  <div class="callout">
-    <app-icon name="info" [size]="20" />
-    <div>
-      <b>{{ 'set.hk.admin' | t }}</b>
-      <p>{{ 'set.hk.admin.d' | t }}</p>
-    </div>
+<div class="callout">
+  <app-icon name="keyboard" [size]="20" />
+  <div>
+    <b>{{ 'set.hk.moved' | t }}</b>
+    <p><button class="btn small" (click)="open()">{{ 'set.hk.moved.go' | t }}</button></p>
   </div>
-}
-
-@if (log.env().gameMissing) {
-  <div class="callout">
-    <app-icon name="info" [size]="20" />
-    <div>
-      <b>{{ 'set.hk.nogame' | t }}</b>
-      <p>{{ 'set.hk.nogame.d' | t }}</p>
-    </div>
-  </div>
-}
-
-@if (conflicts().length) {
-  <div class="callout">
-    <app-icon name="info" [size]="20" />
-    <div>
-      <b>{{ 'set.hk.conflict' | t }}</b>
-      <p>{{ conflicts().join(', ') }}</p>
-      <p>{{ 'set.hk.conflict.d' | t }}</p>
-    </div>
-  </div>
-}
-
-@for (g of hotkeyGroups; track g.id) {
-  <h3 class="set-group" [class.gap]="!$first">{{ 'set.hk.group.' + g.id | t }}</h3>
-  @if (g.id === 'overlay') {
-    <p class="set-intro">{{ 'set.hk.group.overlay.d' | t }}</p>
-  }
-  @if (g.id === 'game') {
-    <label class="set-row">
-      <div class="set-label">
-        <span class="t">{{ 'settings.omnikeyEnabled' | t }}</span>
-        <span class="d">{{ 'fs.omnikey.note' | t }}</span>
-      </div>
-      <div class="set-ctrl"><input type="checkbox" class="toggle" [checked]="state.c().itemInfo.omnikey" (change)="state.patchBool('itemInfo', 'omnikey', $event)" /></div>
-    </label>
-  }
-  @for (h of g.keys; track h) {
-    <div class="set-row" [class.off]="h === 'omnikey' && !state.c().itemInfo.omnikey">
-      <div class="set-label">
-        <span class="t">{{ 'settings.hk.' + h | t }}</span>
-        @if (hint[h]; as d) {
-          <span class="d">{{ d | t }}</span>
-        }
-      </div>
-      <div class="set-ctrl"><app-hotkey-field [name]="h" [single]="singleKeys.has(h)" /></div>
-    </div>
-  }
-}
+</div>

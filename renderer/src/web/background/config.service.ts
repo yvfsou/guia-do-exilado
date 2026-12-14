@@ -11,7 +11,7 @@ const SEED_STRINGS: SavedString[] = [
 ];
 
 /** Config format version; goes up when a default changes and needs migration. */
-const CONFIG_VERSION = 19;
+const CONFIG_VERSION = 20;
 
 export const APP_SCALE_DEFAULT = 1;
 
@@ -21,7 +21,7 @@ const DEFAULT_CONFIG: AppConfig = {
   guide: { showOptionals: true, autoAdvance: true },
   timer: { enabled: true, autoStart: true },
   hud: { enabled: true, locked: true, onlyWithGame: true, opacity: 0.94, showTimers: true, hideOutsideCampaign: true, scale: 1, sizes: { hud: 1, alarm: 1, note: 1, price: 1, compare: 1, layouts: 1, gems: 1, tree: 1, stash: 1, runes: 1, follow: 1, notice: 1, live: 1 }, layout: 'panel' },
-  hotkeys: { prev: '', next: '', pause: '', toggleHud: 'Alt+H', guideHold: 'Escape', openGuide: 'Shift+Space', omnikey: 'Capslock', hideout: 'F5', macroMenu: 'F3', regexMenu: 'F6', priceCheck: 'Ctrl+D', priceLocked: 'Ctrl+Alt+D', pobCompare: 'Ctrl+Shift+C', zoneLayouts: 'Alt+L', passiveTree: 'Alt+T', stashPrices: 'F7', runeshape: 'Alt+R', followBuild: 'Alt+B', liveSearch: 'F8', gemSetPrev: 'Q', gemSetNext: 'E', treePrev: 'Q', treeNext: 'E', treeZoomIn: '=', treeZoomOut: '-', treeUp: 'Up', treeDown: 'Down', treeLeft: 'Left', treeRight: 'Right' },
+  hotkeys: { prev: '', next: '', pause: '', toggleHud: 'Alt+H', guideHold: 'Escape', openGuide: '', omnikey: 'Capslock', hideout: 'F5', macroMenu: 'F3', regexMenu: 'F6', priceCheck: 'Ctrl+D', priceLocked: 'Ctrl+Alt+D', pobCompare: 'Ctrl+Shift+C', zoneLayouts: 'Alt+L', passiveTree: 'Alt+T', stashPrices: 'F7', runeshape: 'Alt+R', followBuild: 'Alt+B', liveSearch: 'F8', gemSetPrev: 'Q', gemSetNext: 'E', treePrev: 'Q', treeNext: 'E', treeZoomIn: '=', treeZoomOut: '-', treeUp: 'Up', treeDown: 'Down', treeLeft: 'Left', treeRight: 'Right' },
   layouts: { enabled: true, pos: null, pinned: false },
   // New sections and keys need no migration: merge() fills them in.
   // --- slot: anoints ---
@@ -57,7 +57,7 @@ const DEFAULT_CONFIG: AppConfig = {
   },
   itemInfo: { enabled: true, omnikey: true },
   updates: { autoCheck: true },
-  ui: { lang: 'pt-BR', gameNames: 'en', appScale: APP_SCALE_DEFAULT },
+  ui: { lang: 'pt-BR', gameNames: 'en', appScale: APP_SCALE_DEFAULT, welcomed: false },
   window: { escMenu: true, startMinimized: false, disableGpu: false },
   obs: { enabled: false, port: 47631, key: '' },
   mapInfo: { enabled: true, ranks: {}, hidden: {}, profile: 'Padrão', profiles: {}, interest: { 'p-quantity': 3, 'p-rarity': 2, 'p-monsterRarity': 2 }, mins: {}, farmProfile: 'Currency', farmProfiles: {} },
@@ -117,6 +117,10 @@ function rescaleOverlays(cfg: AppConfig, factor: number): AppConfig {
 }
 
 // The farm stars are the player's own list: the saved one replaces the default instead of merging.
+export function defaultHotkeys(): AppConfig['hotkeys'] {
+  return { ...DEFAULT_CONFIG.hotkeys };
+}
+
 function withDefaults(stored: unknown): AppConfig {
   const cfg = merge(structuredClone(DEFAULT_CONFIG), stored ?? {});
   const interest = isPlainObject(stored) && isPlainObject(stored['mapInfo']) ? stored['mapInfo']['interest'] : undefined;
@@ -293,6 +297,14 @@ export class ConfigService {
       };
       cfg = { ...cfg, hotkeys: { ...cfg.hotkeys, toggleHud: keep('toggleHud', 'Alt+H') } };
       cfg = { ...cfg, version: 19, hotkeys: { ...cfg.hotkeys, openGuide: keep('openGuide', 'Shift+Space') } };
+      await bridge.config.set(cfg);
+    }
+    if ((cfg.version ?? 1) < 20) {
+      // v20: the Guide opens only by holding ESC; Shift+Space goes back to the game (the player can set it again in Help).
+      const open = String(cfg.hotkeys.openGuide || '').trim().toLowerCase();
+      cfg = { ...cfg, version: 20, hotkeys: { ...cfg.hotkeys, openGuide: open === 'shift+space' ? '' : cfg.hotkeys.openGuide } };
+      // Configs from before the welcome existed belong to players who already know the app.
+      if (stored?.ui?.welcomed === undefined) cfg = { ...cfg, ui: { ...cfg.ui, welcomed: true } };
       await bridge.config.set(cfg);
     }
     if (!cfg.regex.seeded) {

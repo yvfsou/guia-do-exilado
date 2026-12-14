@@ -2,7 +2,8 @@
 const shared = require('../app/shared.cjs');
 
 const DEFAULT_HOLD = 'Escape';
-const DEFAULT_OPEN = 'Shift+Space';
+// Off by default: the Guide opens by holding ESC.
+const DEFAULT_OPEN = '';
 
 function hotkeyOf(name, fallback) {
   const hk = shared.config?.hotkeys;

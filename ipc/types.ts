@@ -753,7 +753,8 @@ export interface ExiladoBridge {
     candidates(): Promise<{ file: string; mtime: number; size: number }[]>;
     pick(): Promise<string | null>;
   };
-  env: { onUpdate(cb: (env: EnvInfo) => void): Unsub };
+  // keyCapture: a hotkey field waits for a key, so ESC goes to it instead of closing the Guide.
+  env: { onUpdate(cb: (env: EnvInfo) => void): Unsub; keyCapture(on: boolean): void };
   clipboard: { write(text: string): Promise<boolean> };
   files: {
     saveExport(fileName: string, content: string): Promise<string>;

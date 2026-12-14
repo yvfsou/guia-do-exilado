@@ -37,6 +37,20 @@
   </div>
 }
 
+@if (swapAsk(); as ask) {
+  <div class="nopob-banner" role="alert">
+    <app-icon name="info" [size]="16" />
+    <span>
+      {{ 'pob.follow.swap' | t: { name: ask.name, current: follow.build()?.name ?? '' } }}
+      @if (ask.back) {
+        {{ 'pob.follow.swapBack' | t }}
+      }
+    </span>
+    <button class="btn small primary" (click)="useProfile(ask.id, true)">{{ 'pob.follow.swapYes' | t }}</button>
+    <button class="btn small ghost" (click)="swapAsk.set(null)">{{ 'pob.follow.swapNo' | t }}</button>
+  </div>
+}
+
 @if (followFailed()) {
   <div class="err-banner">
     <span>{{ 'pob.follow.failed' | t }}</span>

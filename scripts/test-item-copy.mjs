@@ -114,6 +114,31 @@ await test('price with Ctrl+Alt held: only C is tapped', async () => {
   assert.ok(kb.down.has(CTRL) && kb.down.has(ALT), 'player keys untouched');
 });
 
+await test('price Ctrl+Alt+D held through the copy: nothing extra, log says held and none let go early', async () => {
+  kb.down.add(CTRL);
+  kb.down.add(ALT);
+  let rep = null;
+  win32.copyItemForPrice('Ctrl+Alt+D', (r) => (rep = r));
+  await sleep(90);
+  assert.deepEqual(kb.sent, ['-68', `+${C}`, `-${C}`]);
+  assert.deepEqual(rep, { held: ['ctrl', 'alt'], early: [] });
+});
+
+await test('price Ctrl+Alt+D with Alt let go right away: Alt pressed again until the 50 ms end, then let go', async () => {
+  kb.down.add(CTRL);
+  kb.down.add(ALT);
+  let rep = null;
+  win32.copyItemForPrice('Ctrl+Alt+D', (r) => (rep = r));
+  kb.down.delete(ALT);
+  await sleep(20);
+  assert.ok(kb.down.has(ALT), 'Alt held again for the game');
+  await sleep(70);
+  assert.ok(!kb.down.has(ALT), 'Alt let go at the end');
+  assert.ok(kb.down.has(CTRL), 'Ctrl still held by the player is untouched');
+  assert.equal(copies(), 1);
+  assert.deepEqual(rep, { held: ['ctrl', 'alt'], early: ['alt'] });
+});
+
 await test('price with only Ctrl held: Alt pressed for the copy and let go', async () => {
   kb.down.add(CTRL);
   win32.copyItemForPrice('Ctrl+D');

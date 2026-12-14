@@ -15,10 +15,10 @@ export function propertyFilters(item: ParsedItem, range: number): StatFilter[] {
   const es = num(prop(/^Energy Shield$/));
   const defences = [ar, ev, es].filter((x): x is number => !!x && x > 0);
   if (defences.length) {
-    const single = defences.length === 1;
-    if (ar) out.push(mk('ar', `Armour: ${ar}`, ar, single));
-    if (ev) out.push(mk('ev', `Evasion: ${ev}`, ev, single));
-    if (es) out.push(mk('es', `Energy Shield: ${es}`, es, single));
+    // Like EE2: every defence of the piece starts on, hybrid bases included.
+    if (ar) out.push(mk('ar', `Armour: ${ar}`, ar, true));
+    if (ev) out.push(mk('ev', `Evasion: ${ev}`, ev, true));
+    if (es) out.push(mk('es', `Energy Shield: ${es}`, es, true));
   }
   const aps = num(prop(/^Attacks per Second$/));
   if (aps) {

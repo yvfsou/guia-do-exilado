@@ -15,13 +15,12 @@ export type HelpBlock =
   | { t: 'goto'; label: string; route: string }
   | { t: 'support' };
 
-type HelpGroup = 'start' | 'tabs' | 'game' | 'more';
-
 export interface HelpSection {
   id: string;
-  group: HelpGroup;
   icon: string;
   title: string;
+  // One line on the screen card.
+  short: string;
   intro: string;
   blocks: HelpBlock[];
 }

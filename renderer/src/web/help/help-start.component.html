@@ -1,0 +1,64 @@
+<h2 class="sec">{{ 'help.top' | t }}</h2>
+<div class="top">
+  @for (id of top; track id) {
+    <div class="tcard" [class.off]="state(id) === 'off'">
+      <span class="what">{{ 'help.hk.' + id | t }}</span>
+      <app-hotkey-field [name]="id" [label]="'help.hk.' + id | t" />
+      @if (state(id) === 'off') {
+        <small class="tag">{{ 'help.off' | t }}</small>
+      } @else if (refused(id)) {
+        <small class="warn">{{ 'help.hk.refused' | t }}</small>
+      }
+    </div>
+  }
+</div>
+
+<div class="sec-row">
+  <h2 class="sec">{{ 'help.all' | t }}</h2>
+  <button type="button" class="btn" [class.confirm]="confirmReset()" (click)="restoreAll()">
+    {{ (confirmReset() ? 'help.resetAllSure' : 'help.resetAll') | t }}
+  </button>
+</div>
+
+<div class="all">
+  <nav class="moments" [attr.aria-label]="'help.all' | t">
+    @for (m of moments; track m.id) {
+      <button type="button" [class.on]="activeMoment() === m.id" (click)="goMoment(m.id)">{{ 'help.mo.' + m.id | t }}</button>
+    }
+  </nav>
+
+  <div class="groups">
+    @for (m of moments; track m.id) {
+      <section class="group" [id]="'hk-group-' + m.id">
+        <h3>
+          {{ 'help.mo.' + m.id | t }}
+          @if (m.single) {
+            <small>{{ 'help.mo.overlay.d' | t }}</small>
+          }
+        </h3>
+        <div class="grid">
+        @for (id of m.keys; track id) {
+          <div class="row" [id]="'hk-row-' + id" [class.changed]="changed(id)" [class.off]="state(id) === 'off'">
+            <div class="name">
+              <span>{{ 'help.hk.' + id | t }}</span>
+              @if (id === 'omnikey') {
+                <input type="checkbox" class="toggle" [checked]="omnikeyOn()" (change)="toggleOmnikey($event)" [attr.aria-label]="'settings.omnikeyEnabled' | t" />
+              }
+              @if (state(id) === 'off') {
+                <small class="tag">{{ 'help.off' | t }}</small>
+              }
+              @if (refused(id)) {
+                <small class="warn">{{ 'help.hk.refused' | t }}</small>
+              }
+            </div>
+            <app-hotkey-field [name]="id" [single]="!!m.single" [label]="'help.hk.' + id | t" />
+            <button type="button" class="reset" (click)="restore(id)" [title]="'help.resetOne' | t" [attr.aria-label]="'help.resetOne' | t">
+              <app-icon name="undo" [size]="15" />
+            </button>
+          </div>
+        }
+        </div>
+      </section>
+    }
+  </div>
+</div>

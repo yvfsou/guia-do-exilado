@@ -57,7 +57,8 @@ export function buildSearchQuery(plan: PricePlan, listing: Listing, currencyOpti
   setRange('misc_filters', 'gem_sockets', f.gemSockets);
   if (f.unidTier) setRange('misc_filters', 'unidentified_tier', f.unidTier);
   setRange('map_filters', 'map_tier', f.tier);
-  if (f.corrupted !== 'any') set('misc_filters', 'corrupted', { option: f.corrupted === 'yes' ? 'true' : 'false' });
+  // Like EE2: searching sanctified ones drops "not corrupted" (they would cancel out).
+  if (f.corrupted === 'yes' || (f.corrupted === 'no' && f.sanctified !== 'yes')) set('misc_filters', 'corrupted', { option: f.corrupted === 'yes' ? 'true' : 'false' });
   // Like EE2: corrupted once or twice compares with its own kind (not when searching sanctified ones).
   if (f.corrupted === 'yes' && f.sanctified !== 'yes' && (f.twiceCorrupted === 'yes' || !plan.isWaystone)) set('misc_filters', 'twice_corrupted', { option: f.twiceCorrupted === 'yes' ? 'true' : 'false' });
   if (f.mirrored !== 'any') set('misc_filters', 'mirrored', { option: f.mirrored === 'yes' ? 'true' : 'false' });
